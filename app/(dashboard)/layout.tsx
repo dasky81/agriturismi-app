@@ -17,6 +17,7 @@ export default async function DashboardLayout({
     redirect("/login?redirect=/dashboard");
   }
 
+  await supabase.from("profiles").upsert({id:user.id},{onConflict:"id",ignoreDuplicates:true});
   const { data: profilo } = await supabase
     .from("profiles")
     .select("nome, cognome, ruolo")
@@ -113,3 +114,4 @@ export default async function DashboardLayout({
     </div>
   );
 }
+

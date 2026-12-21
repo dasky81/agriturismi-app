@@ -1,14 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { creaClientServer } from "@/lib/supabase-server";
 
-function serviceRole() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } }
-  );
-}
 
 export async function GET() {
   const supabase = await creaClientServer();
@@ -20,7 +12,7 @@ export async function GET() {
     return NextResponse.json({ ids: [], loggedIn: false });
   }
 
-  const { data } = await serviceRole()
+  const { data } = await (await creaClientServer())
     .from("preferiti")
     .select("agriturismo_id")
     .eq("utente_id", user.id);
@@ -47,7 +39,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "agriturismo_id mancante" }, { status: 400 });
   }
 
-  const { error } = await serviceRole()
+  const { error } = await (await creaClientServer())
     .from("preferiti")
     .insert({ utente_id: user.id, agriturismo_id });
 
@@ -74,7 +66,7 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "agriturismo_id mancante" }, { status: 400 });
   }
 
-  await serviceRole()
+  await (await creaClientServer())
     .from("preferiti")
     .delete()
     .eq("utente_id", user.id)
@@ -82,3 +74,4 @@ export async function DELETE(request: NextRequest) {
 
   return NextResponse.json({ ok: true });
 }
+

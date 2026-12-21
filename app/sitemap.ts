@@ -46,7 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await creaClientServer();
 
   const [{ data: agriturismi }, { data: post }] = await Promise.all([
-    supabase.from("agriturismi").select("slug, updated_at").eq("attivo", true),
+    supabase.from("agriturismi").select("slug, updated_at").eq("attivo", true).eq("verificato", true),
     supabase.from("post").select("slug, updated_at").eq("pubblicato", true),
   ]);
 
@@ -80,3 +80,4 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [...pagineStatiche, ...pagineSEO, ...pagineAgriturismo, ...paginePost];
 }
+

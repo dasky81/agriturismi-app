@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { creaClientBrowser } from "@/lib/supabase";
+import Link from "next/link";
 
 interface Props {
   userId: string;
@@ -32,12 +32,12 @@ function slugify(text: string): string {
     .slice(0, 60);
 }
 
-export default function FormAggiungi({ userId }: Props) {
-  const supabase = creaClientBrowser();
+export default function FormAggiungi({}: Props) {
+
   const router = useRouter();
 
   const [nome, setNome] = useState("");
-  const [categoria, setCategoria] = useState("B&B");
+  const [categoria, setCategoria] = useState("agriturismo");
   const [regione, setRegione] = useState("");
   const [provincia, setProvincia] = useState("");
   const [comune, setComune] = useState("");
@@ -61,35 +61,21 @@ export default function FormAggiungi({ userId }: Props) {
     const baseSlug = slugify(nome + (comune ? `-${slugify(comune)}` : ""));
     const slug = `${baseSlug}-${Math.random().toString(36).slice(2, 7)}`;
 
-    const { data, error } = await supabase
-      .from("agriturismi")
-      .insert({
-        slug,
-        nome: nome.trim(),
-        tipo_ospitalita: [categoria],
-        regione: regione || null,
-        provincia: provincia.trim() || null,
-        comune: comune.trim() || null,
-        indirizzo: indirizzo.trim() || null,
-        telefono: telefono.trim() || null,
-        email: email.trim() || null,
-        sito_web: sitoWeb.trim() || null,
-        proprietario_id: userId,
-        verificato: false,
-        attivo: true,
-        servizi: [],
-        gallery: [],
-      })
-      .select("slug")
-      .single();
-
-    if (error) {
-      setErrore("Errore durante il salvataggio. Verifica i dati e riprova.");
+    try {
+      const res = await fetch("/api/onboarding-struttura", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({nome,slug,regione,provincia,comune,indirizzo,telefono,email,sito_web:sitoWeb,tipo_ospitalita:[categoria],conferma_titolare:true}),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.errore || "Salvataggio non riuscito.");
+      }
+      router.push("/dashboard?candidatura=ricevuta");
+      router.refresh();
+    } catch (e) {
+      setErrore(e instanceof Error ? e.message : "Errore durante il salvataggio.");
       setCaricamento(false);
-      return;
     }
-
-    router.push(`/agriturismo/${data.slug}?nuovo=1`);
   }
 
   return (
@@ -245,7 +231,7 @@ export default function FormAggiungi({ userId }: Props) {
         <span className="text-sm text-gray-600 leading-relaxed group-hover:text-gray-800 transition-colors">
           Confermo di essere il titolare o gestore autorizzato di questa struttura
           e di avere il diritto di inserirla su agriturismi.app. I dati forniti
-          sono veritieri e aggiornati.
+          sono veritieri e aggiornati. Accetto i <Link href="/termini" target="_blank" className="underline">Termini</Link> e ho letto l’informativa <Link href="/privacy" target="_blank" className="underline">Privacy</Link>.
           <span className="text-red-500 ml-1">*</span>
         </span>
       </label>
@@ -263,13 +249,14 @@ export default function FormAggiungi({ userId }: Props) {
         style={{ backgroundColor: "#2D6A4F" }}
       >
         {caricamento && <Loader2 size={16} className="animate-spin" />}
-        Aggiungi la struttura
+        Invia candidatura
       </button>
 
       <p className="text-xs text-gray-400 text-center leading-relaxed">
-        La scheda sarà visibile subito ma contrassegnata come &quot;non verificata&quot;.
-        Potrai aggiungere foto e dettagli aggiuntivi dopo la pubblicazione.
+        La scheda rimane privata fino all’approvazione.
+        Potrai consultare lo stato nell’area riservata.
       </p>
     </form>
   );
 }
+

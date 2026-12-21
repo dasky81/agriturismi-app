@@ -1,15 +1,8 @@
+import { creaClientServer } from "@/lib/supabase-server";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@supabase/supabase-js";
 
-function serviceRole() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } }
-  );
-}
 
 interface Momento {
   attivita: string;
@@ -56,7 +49,7 @@ type Params = { params: Promise<{ token: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { token } = await params;
-  const { data } = await serviceRole()
+  const { data } = await (await creaClientServer())
     .from("itinerari")
     .select("destinazione, giorni")
     .eq("share_token", token)
@@ -73,7 +66,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function ItinerarioCondivisoPage({ params }: Params) {
   const { token } = await params;
 
-  const { data } = await serviceRole()
+  const { data } = await (await creaClientServer())
     .from("itinerari")
     .select("*")
     .eq("share_token", token)
@@ -192,3 +185,4 @@ export default async function ItinerarioCondivisoPage({ params }: Params) {
     </div>
   );
 }
+

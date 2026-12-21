@@ -74,7 +74,7 @@ export default function LoginPage() {
           className="font-medium hover:underline"
           style={{ color: "#2D6A4F" }}
         >
-          Registrati gratis
+          Accedi con link email
         </Link>
       </p>
 
@@ -175,3 +175,4 @@ export default function LoginPage() {
     </div>
   );
 }
+

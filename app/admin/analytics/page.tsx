@@ -1,13 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
+import { creaClientServer } from "@/lib/supabase-server";
 import Link from "next/link";
 
-function sb() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } }
-  );
-}
 
 function subDays(d: Date, n: number): Date {
   const r = new Date(d);
@@ -40,7 +33,7 @@ function uniq(arr: (string | null | undefined)[]): number {
 }
 
 export default async function AdminAnalytics() {
-  const supabase = sb();
+  const supabase = (await creaClientServer());
 
   const oggi = new Date();
   oggi.setHours(0, 0, 0, 0);
@@ -394,3 +387,4 @@ export default async function AdminAnalytics() {
     </div>
   );
 }
+

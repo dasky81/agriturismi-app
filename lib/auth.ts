@@ -28,7 +28,7 @@ export async function registrati(
   if (data.session && data.user) {
     await supabase
       .from("profiles")
-      .upsert({ id: data.user.id, nome, cognome, ruolo, ...(extra ?? {}) });
+      .upsert({ id: data.user.id, nome, cognome, ...(extra ?? {}) }, {onConflict:"id",ignoreDuplicates:true});
   }
 
   return { data, error: null };
@@ -61,3 +61,4 @@ export async function accediConGoogle(redirectTo: string) {
     },
   });
 }
+

@@ -68,7 +68,7 @@ export default function AdminBlog() {
         const res = await fetch("/api/genera-articolo", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ titolo, secret: "agriturismi2026" }),
+          body: JSON.stringify({ titolo }),
         });
         const dati = await res.json() as { ok?: boolean; errore?: string };
         if (res.ok && dati.ok) {
@@ -178,3 +178,4 @@ export default function AdminBlog() {
     </div>
   );
 }
+

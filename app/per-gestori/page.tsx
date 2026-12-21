@@ -5,7 +5,7 @@ import SezioneMeteo from "@/components/SezioneMeteo";
 export const metadata: Metadata = {
   title: "Per gestori di agriturismo — agriturismi.app",
   description:
-    "Porta il tuo agriturismo online gratuitamente. Raggiungi migliaia di viaggiatori che cercano agriturismi con l'AI.",
+    "Porta il tuo agriturismo online gratuitamente. Presenta gratuitamente il tuo agriturismo ai viaggiatori.",
 };
 
 const VANTAGGI = [
@@ -17,7 +17,7 @@ const VANTAGGI = [
   {
     emoji: "🆓",
     titolo: "Sempre gratuito",
-    desc: "Nessun abbonamento, nessuna commissione sulle prenotazioni, nessun costo nascosto. La scheda base è e rimarrà sempre gratuita.",
+    desc: "Nessun abbonamento, nessuna commissione sulle prenotazioni, nessun costo nascosto. La candidatura e la scheda sono gratuite.",
   },
   {
     emoji: "📊",
@@ -50,7 +50,7 @@ const STEPS = [
   {
     n: "3",
     titolo: "Verifica la titolarità",
-    desc: "Il nostro team verifica che tu sia il titolare della struttura tramite email aziendale o documenti. Entro 48 ore.",
+    desc: "Il nostro team verifica che tu sia il titolare della struttura tramite email aziendale o documenti. Prima della pubblicazione.",
   },
   {
     n: "4",
@@ -62,11 +62,11 @@ const STEPS = [
 const FAQ = [
   {
     q: "È davvero gratuito?",
-    a: "Sì, completamente. La scheda base — con foto, descrizione, mappa e contatti — è e rimarrà sempre gratuita. Non prendiamo commissioni sulle prenotazioni perché non siamo un portale di prenotazione: mettiamo in contatto i viaggiatori con te direttamente.",
+    a: "Sì, completamente. La scheda base — con foto, descrizione, mappa e contatti — è gratuita. Non prendiamo commissioni sulle prenotazioni perché non siamo un portale di prenotazione: mettiamo in contatto i viaggiatori con te direttamente.",
   },
   {
     q: "Quanto tempo ci vuole per aggiungere la mia struttura?",
-    a: "Compilare il form richiede circa 10 minuti. La verifica avviene entro 48 ore lavorative. Dopo la verifica puoi completare la scheda con tutte le foto e i dettagli che vuoi.",
+    a: "Compilare il form richiede circa 10 minuti. La verifica avviene prima della pubblicazione. Dopo la verifica puoi completare la scheda con tutte le foto e i dettagli che vuoi.",
   },
   {
     q: "Come funziona la verifica?",
@@ -96,7 +96,7 @@ export default function PerGestoriPage() {
             Porta il tuo agriturismo<br className="hidden sm:block" /> online — gratis
           </h1>
           <p className="text-white/70 text-lg max-w-xl mx-auto mb-8">
-            Raggiungi migliaia di viaggiatori che cercano agriturismi con l&apos;AI.
+            Presenta il tuo agriturismo ai viaggiatori.
             Senza commissioni. Senza abbonamenti.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -304,3 +304,4 @@ export default function PerGestoriPage() {
     </div>
   );
 }
+

@@ -4,10 +4,20 @@ import { createServerClient } from "@supabase/ssr";
 export async function proxy(request: NextRequest) {
   const risposta = NextResponse.next({ request });
 
+  const pathname = request.nextUrl.pathname;
+  const protetta = /^\/(dashboard|admin)(\/|$)/.test(pathname);
+  const loginUrl = new URL("/login", request.url);
+  loginUrl.searchParams.set("redirect", pathname);
+  if (!request.cookies.getAll().some(c => c.name.startsWith("sb-agriturismi-auth-token"))) {
+    return protetta ? NextResponse.redirect(loginUrl) : risposta;
+  }
+  try {
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    process.env.NEXT_PUBLIC_AGRI_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_AGRI_SUPABASE_KEY!,
     {
+      db: { schema: "agriturismi" },
+      cookieOptions: { name: "sb-agriturismi-auth-token" },
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -29,13 +39,9 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const pathname = request.nextUrl.pathname;
-
-  // Protegge tutte le route /dashboard/*
-  if (pathname.startsWith("/dashboard") && !user) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("redirect", pathname);
-    return NextResponse.redirect(loginUrl);
+  if (protetta && !user) return NextResponse.redirect(loginUrl);
+  } catch {
+    return protetta ? NextResponse.redirect(loginUrl) : risposta;
   }
 
   return risposta;
@@ -46,3 +52,4 @@ export const config = {
     "/((?!api|_next/static|_next/image|.*\\.(?:png|jpg|jpeg|gif|svg|ico|webp)$).*)",
   ],
 };
+

@@ -25,7 +25,7 @@ export default async function PaginaSEO({ config }: Props) {
   let query = supabase
     .from("agriturismi")
     .select("*")
-    .eq("attivo", true);
+    .eq("attivo", true).eq("verificato", true);
 
   if (config.tipo === "regione") {
     query = query.ilike("regione", config.valore);
@@ -196,3 +196,4 @@ export default async function PaginaSEO({ config }: Props) {
     </div>
   );
 }
+

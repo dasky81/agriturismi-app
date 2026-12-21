@@ -18,11 +18,11 @@ const SITE_URL = "https://www.agriturismi.app";
 
 export const metadata: Metadata = {
   title: {
-    default: "agriturismi.app — Motore di ricerca AI per agriturismi italiani",
+    default: "agriturismi.app — Agriturismi, natura ed esperienze in Italia",
     template: "%s | agriturismi.app",
   },
   description:
-    "Trova l'agriturismo perfetto in Italia con la ricerca in linguaggio naturale. Toscana, Umbria, Sicilia, Puglia e tutta Italia.",
+    "Scopri gli agriturismi italiani, la cucina del territorio e le esperienze nella natura. Toscana, Umbria, Sicilia, Puglia e tutta Italia.",
   metadataBase: new URL(SITE_URL),
   alternates: {
     canonical: SITE_URL,
@@ -38,23 +38,23 @@ export const metadata: Metadata = {
     siteName: "agriturismi.app",
     locale: "it_IT",
     url: SITE_URL,
-    title: "agriturismi.app — Motore di ricerca AI per agriturismi italiani",
+    title: "agriturismi.app — Agriturismi, natura ed esperienze in Italia",
     description:
-      "Trova l'agriturismo perfetto in Italia con la ricerca in linguaggio naturale.",
+      "Scopri gli agriturismi italiani, la cucina del territorio e le esperienze nella natura.",
     images: [
       {
         url: "/opengraph-image.svg",
         width: 1200,
         height: 630,
-        alt: "agriturismi.app — Motore di ricerca AI per agriturismi italiani",
+        alt: "agriturismi.app — Agriturismi, natura ed esperienze in Italia",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "agriturismi.app — Motore di ricerca AI per agriturismi italiani",
+    title: "agriturismi.app — Agriturismi, natura ed esperienze in Italia",
     description:
-      "Trova l'agriturismo perfetto in Italia con la ricerca in linguaggio naturale.",
+      "Scopri gli agriturismi italiani, la cucina del territorio e le esperienze nella natura.",
     images: ["/opengraph-image.svg"],
   },
   robots: {
@@ -70,7 +70,7 @@ const websiteJsonLd = {
   name: "agriturismi.app",
   url: SITE_URL,
   description:
-    "Motore di ricerca AI per trovare agriturismi in Italia.",
+    "Portale nazionale dedicato agli agriturismi italiani.",
   inLanguage: "it",
   potentialAction: {
     "@type": "SearchAction",
@@ -104,3 +104,4 @@ export default function RootLayout({
     </html>
   );
 }
+

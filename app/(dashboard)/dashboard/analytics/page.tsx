@@ -1,15 +1,7 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
 import { creaClientServer } from "@/lib/supabase-server";
 import Link from "next/link";
 
-function sb() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } }
-  );
-}
 
 function subDays(d: Date, n: number): Date {
   const r = new Date(d);
@@ -47,7 +39,7 @@ export default async function ProprietarioAnalytics() {
     redirect("/dashboard");
   }
 
-  const service = sb();
+  const service = (await creaClientServer());
 
   const { data: struttura } = await service
     .from("agriturismi")
@@ -269,3 +261,4 @@ export default async function ProprietarioAnalytics() {
     </div>
   );
 }
+

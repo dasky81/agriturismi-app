@@ -9,6 +9,10 @@ console.log(
 );
 
 export async function POST(request: NextRequest) {
+  if (process.env.ENABLE_PAID_AI !== "true") {
+    return NextResponse.json({errore:"La funzione AI sarà disponibile dopo il lancio."},{status:503});
+  }
+
   const body = await request.json() as { query?: unknown };
   const query = typeof body.query === "string" ? body.query.trim() : "";
 
@@ -24,7 +28,7 @@ export async function POST(request: NextRequest) {
 
     // Query Supabase con i filtri estratti da Claude
     const supabase = await creaClientServer();
-    let q = supabase.from("agriturismi").select("*").eq("attivo", true);
+    let q = supabase.from("agriturismi").select("*").eq("attivo", true).eq("verificato", true);
 
     if (filtri.regione) {
       q = q.ilike("regione", filtri.regione);
@@ -60,3 +64,4 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+

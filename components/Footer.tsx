@@ -2,13 +2,8 @@ import Link from "next/link";
 
 const RETE = [
   { label: "viaggi.app", href: "https://viaggi.app" },
-  { label: "crociera.app", href: "https://crociera.app" },
+  { label: "BnB.city", href: "https://bnb.city" },
   { label: "cantine.app", href: "https://cantine.app" },
-  { label: "green.camp", href: "https://green.camp" },
-  { label: "soggiorni.app", href: "https://soggiorni.app" },
-  { label: "noleggi.app", href: "https://noleggi.app" },
-  { label: "ristoranti.app", href: "https://ristoranti.app" },
-  { label: "meteo.travel", href: "https://meteo.travel" },
 ];
 
 export default function Footer() {
@@ -145,10 +140,11 @@ export default function Footer() {
             </div>
           </div>
           <p className="text-xs text-gray-400">
-            © 2026 agriturismi.app — Tutti i diritti riservati · Made in Italy 🇮🇹
+            © 2026 Agriturismi.app · SHG S.r.l. · P. IVA/C.F. 18804891002 · Via della Croce 11, 00040 Ardea (RM) · PEC shg@legalmail.it
           </p>
         </div>
       </div>
     </footer>
   );
 }
+
