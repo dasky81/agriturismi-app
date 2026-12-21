@@ -1,58 +1,20 @@
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { creaClientServer } from "@/lib/supabase-server";
 
-export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url);
-  const code = searchParams.get("code");
-
-  if (code) {
-    const cookieStore = await cookies();
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll();
-          },
-          setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            );
-          },
-        },
-      }
-    );
-
-    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-
-    if (!error && data.user) {
-      // Sincronizza nome/cognome da metadata al profilo
-      const meta = data.user.user_metadata as { nome?: string; cognome?: string } | undefined;
-      if (meta?.nome || meta?.cognome) {
-        await supabase.from("profiles").upsert({
-          id: data.user.id,
-          nome: meta.nome ?? null,
-          cognome: meta.cognome ?? null,
-        });
-      }
-
-      // Rileva primo accesso (created_at ≈ last_sign_in_at)
-      const isFirstLogin = (() => {
-        try {
-          const created = new Date(data.user.created_at).getTime();
-          const lastSignIn = new Date(data.user.last_sign_in_at!).getTime();
-          return Math.abs(created - lastSignIn) < 5000;
-        } catch {
-          return false;
-        }
-      })();
-
-      const redirectPath = isFirstLogin ? "/auth/benvenuto?tipo=nuovo" : "/";
-      return NextResponse.redirect(new URL(redirectPath, origin));
+export async function GET(request:NextRequest){
+  const u=new URL(request.url);
+  const next=u.searchParams.get("next")==="/aggiungi-struttura"?"/aggiungi-struttura":"/dashboard";
+  try{
+    const sb=await creaClientServer();
+    const code=u.searchParams.get("code");
+    const tokenHash=u.searchParams.get("token_hash");
+    if(code){
+      const {error,data}=await sb.auth.exchangeCodeForSession(code);
+      if(!error&&data.user)return NextResponse.redirect(new URL(next,u.origin));
+    }else if(tokenHash&&["email","magiclink"].includes(u.searchParams.get("type")??"")){
+      const {error,data}=await sb.auth.verifyOtp({token_hash:tokenHash,type:"email"});
+      if(!error&&data.user)return NextResponse.redirect(new URL(next,u.origin));
     }
-  }
-
-  return NextResponse.redirect(new URL("/login?errore=oauth", origin));
+  }catch{ /* no session */ }
+  return NextResponse.redirect(new URL("/registrati?errore=link",u.origin));
 }

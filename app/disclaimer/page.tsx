@@ -21,7 +21,7 @@ export default function DisclaimerPage() {
           ℹ️ In breve
         </p>
         <p className="text-sm text-gray-600 leading-relaxed">
-          Su agriturismi.app sono presenti schede create a partire da dati pubblici, non ancora
+          Durante il prelancio le schede vengono pubblicate soltanto dopo verifica. Eventuali schede storiche create a partire da dati pubblici possono non essere ancora
           rivendicate dai titolari. Queste schede sono chiaramente indicate come &quot;informative&quot; e
           potrebbero non essere aggiornate. Il titolare può rivendicare, modificare o rimuovere
           gratuitamente la propria scheda.
@@ -126,3 +126,4 @@ export default function DisclaimerPage() {
     </div>
   );
 }
+

@@ -1,26 +1,20 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { creaClientServer } from "@/lib/supabase-server";
 import HeaderAuth from "./HeaderAuth";
-import HeaderSearch from "./HeaderSearch";
 
 export default async function Header() {
-  const supabase = await creaClientServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  let nome: string | null = null;
-  let ruolo: string | null = null;
-
-  if (user) {
-    const { data: profilo } = await supabase
-      .from("profiles")
-      .select("nome, ruolo")
-      .eq("id", user.id)
-      .single();
-    nome = profilo?.nome ?? (user.user_metadata?.nome as string | undefined) ?? null;
-    ruolo = profilo?.ruolo ?? null;
-  }
+  let utente: { nome: string | null; ruolo: string | null } | null = null;
+  try {
+    const jar = await cookies();
+    if (!jar.getAll().some(c=>c.name.startsWith("sb-") && c.name.includes("auth-token"))) throw new Error("No session");
+    const supabase = await creaClientServer();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const { data: profilo } = await supabase.from("profiles").select("nome, ruolo").eq("id", user.id).single();
+      utente = { nome: profilo?.nome ?? null, ruolo: profilo?.ruolo ?? null };
+    }
+  } catch { /* Il catalogo pubblico rimane consultabile durante un guasto di Auth. */ }
 
   return (
     <header className="sticky top-0 z-50 border-b bg-white" style={{ borderColor: "#DDDDDD" }}>
@@ -50,27 +44,20 @@ export default async function Header() {
             <span className="text-base font-bold tracking-tight text-gray-900 block leading-tight">
               agriturismi.app
             </span>
-            <span className="text-[10px] text-gray-400 leading-none">by viaggi.app</span>
+            <span className="text-[10px] text-gray-400 leading-none">SHG · Network viaggi.app</span>
           </div>
         </Link>
 
-        {/* ── BARRA RICERCA CENTRALE ────────────────────────── */}
-        <div className="flex-1 flex justify-center">
-          <HeaderSearch />
-        </div>
-
-        {/* ── ITINERARIO AI ────────────────────────────────── */}
-        <Link
-          href="/itinerario"
-          className="hidden lg:flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium text-gray-700 border border-gray-200 hover:shadow-md transition-shadow shrink-0 whitespace-nowrap"
-          style={{ borderColor: "#DDDDDD" }}
-        >
-          🗺️ Itinerario
-        </Link>
-
+        <nav aria-label="Navigazione principale" className="hidden md:flex flex-1 justify-center gap-6 text-sm font-medium text-[#365d43]">
+          <Link href="/#risultati">Agriturismi</Link>
+          <Link href="/blog">Magazine</Link>
+          <Link href="/per-gestori">Per i gestori</Link>
+        </nav>
+        <Link href="/registrati?ruolo=proprietario" className="hidden lg:block px-4 py-2.5 rounded-xl font-semibold text-white bg-[#365d43] text-sm whitespace-nowrap">Inserisci la tua struttura</Link>
         {/* ── AUTH DESTRA ──────────────────────────────────── */}
-        <HeaderAuth utente={user ? { nome, ruolo } : null} />
+        <HeaderAuth utente={utente} />
       </div>
     </header>
   );
 }
+

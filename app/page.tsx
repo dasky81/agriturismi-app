@@ -1,360 +1,112 @@
-"use client";
-
-import { useState, useEffect, useCallback, Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import { Search, Loader2, Sparkles, MapPin } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
+import { createClient } from "@supabase/supabase-js";
+import { Search, MapPin, Waves, Utensils, Wine, Baby, Mountain, PawPrint, Leaf } from "lucide-react";
 import AgriCard from "@/components/AgriCard";
-import HeroSlideshow from "@/components/HeroSlideshow";
-import SezioneMeteo from "@/components/SezioneMeteo";
-import WidgetWeekend from "@/components/WidgetWeekend";
-import { creaClientBrowser } from "@/lib/supabase";
-import { useInView } from "@/hooks/useInView";
-import { useTracking } from "@/hooks/useTracking";
 import type { Agriturismo } from "@/types";
 
-// ── Categorie tab ──────────────────────────────────────────────
-type TipoFiltro = "all" | "regione" | "regioni" | "servizio";
-
-interface Categoria {
-  id: string;
-  label: string;
-  emoji: string;
-  tipo: TipoFiltro;
-  valore?: string;
-  valori?: string[];
-}
-
-type AgriturismoCon = Agriturismo & { distanza_km?: number };
-
-const CATEGORIE: Categoria[] = [
-  { id: "all",      label: "Tutti",    emoji: "🌿", tipo: "all" },
-  { id: "toscana",  label: "Toscana",  emoji: "🌻", tipo: "regione",  valore: "Toscana" },
-  { id: "umbria",   label: "Umbria",   emoji: "🫒", tipo: "regione",  valore: "Umbria" },
-  { id: "sicilia",  label: "Sicilia",  emoji: "🍋", tipo: "regione",  valore: "Sicilia" },
-  { id: "puglia",   label: "Puglia",   emoji: "🏺", tipo: "regione",  valore: "Puglia" },
-  { id: "piemonte", label: "Piemonte", emoji: "🍇", tipo: "regione",  valore: "Piemonte" },
-  { id: "veneto",   label: "Veneto",   emoji: "🍾", tipo: "regione",  valore: "Veneto" },
-  { id: "mare",     label: "Mare",     emoji: "🌊", tipo: "regioni",  valori: ["Sicilia", "Puglia", "Sardegna", "Campania"] },
-  { id: "famiglie", label: "Famiglie", emoji: "👨‍👩‍👧", tipo: "servizio", valore: "area giochi bambini" },
-  { id: "vino",     label: "Vino",     emoji: "🍷", tipo: "servizio", valore: "degustazione vini" },
-  { id: "maneggio", label: "Maneggio", emoji: "🐴", tipo: "servizio", valore: "maneggio" },
+const regioni = ["Abruzzo","Basilicata","Calabria","Campania","Emilia-Romagna","Friuli-Venezia Giulia","Lazio","Liguria","Lombardia","Marche","Molise","Piemonte","Puglia","Sardegna","Sicilia","Toscana","Trentino-Alto Adige","Umbria","Valle d'Aosta","Veneto"];
+const esperienze = [
+  {nome:"Tutte", value:"", icon:Leaf},
+  {nome:"Piscina", value:"piscina", icon:Waves},
+  {nome:"Cucina tipica", value:"ristorante", icon:Utensils},
+  {nome:"Degustazioni", value:"degustazione vini", icon:Wine},
+  {nome:"Famiglie", value:"area giochi bambini", icon:Baby},
+  {nome:"Natura e trekking", value:"trekking", icon:Mountain},
+  {nome:"Animali ammessi", value:"animali ammessi", icon:PawPrint},
 ];
-
-// ── Homepage interna (legge searchParams) ──────────────────────
-function HomeInterna() {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  useTracking();
-  const queryIniziale = searchParams.get("q") ?? "";
-  const vicinoPar = searchParams.get("vicino") ?? "";
-
-  const [categoriaAttiva, setCategoriaAttiva] = useState<Categoria>(CATEGORIE[0]);
-  const [agriturismi, setAgriturismi] = useState<AgriturismoCon[]>([]);
-  const [caricandoGrid, setCaricandoGrid] = useState(true);
-  const [mostraAI, setMostraAI] = useState(!!queryIniziale);
-  const [queryAI, setQueryAI] = useState(queryIniziale);
-  const [caricandoAI, setCaricandoAI] = useState(false);
-  const [messaggioErrore, setMessaggioErrore] = useState("");
-  const [geoLoading, setGeoLoading] = useState(false);
-
-  const supabase = creaClientBrowser();
-  const mostraVicino = vicinoPar.length > 0;
-  const { ref: gridRef, inView: gridInView } = useInView<HTMLElement>(0.05);
-
-  const caricaPerCategoria = useCallback(
-    async (cat: Categoria) => {
-      setCaricandoGrid(true);
-      let query = supabase.from("agriturismi").select("*").eq("attivo", true);
-
-      if (cat.tipo === "regione" && cat.valore) {
-        query = query.eq("regione", cat.valore);
-      } else if (cat.tipo === "regioni" && cat.valori) {
-        query = query.in("regione", cat.valori);
-      } else if (cat.tipo === "servizio" && cat.valore) {
-        query = query.contains("servizi", [cat.valore]);
-      }
-
-      const { data } = await query.limit(24);
-      setAgriturismi((data ?? []) as AgriturismoCon[]);
-      setCaricandoGrid(false);
-    },
-    [supabase]
-  );
-
-  async function cercaVicinoAMe(lat: number, lng: number) {
-    setCaricandoGrid(true);
-    setMessaggioErrore("");
-    try {
-      const risposta = await fetch("/api/vicino-a-me", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lat, lng }),
-      });
-      if (!risposta.ok) throw new Error();
-      const dati = (await risposta.json()) as { agriturismi: AgriturismoCon[] };
-      setAgriturismi(dati.agriturismi);
-    } catch {
-      setMessaggioErrore("Impossibile caricare strutture vicino a te. Riprova.");
-    } finally {
-      setCaricandoGrid(false);
-    }
-  }
-
-  function handleGeoButton() {
-    if (!("geolocation" in navigator)) {
-      setMessaggioErrore("Il browser non supporta la geolocalizzazione.");
-      return;
-    }
-    setMessaggioErrore("");
-    setGeoLoading(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setGeoLoading(false);
-        const { latitude: lat, longitude: lng } = pos.coords;
-        router.replace(`/?vicino=${lat},${lng}`);
-      },
-      () => {
-        setGeoLoading(false);
-        setMessaggioErrore("Attiva la posizione nel browser per usare questa funzione.");
-      },
-      { timeout: 10000 }
-    );
-  }
-
-  // Carica grid al cambio categoria (skip se vicino o AI attivi)
-  useEffect(() => {
-    if (vicinoPar || mostraAI) return;
-    void caricaPerCategoria(categoriaAttiva);
-  }, [categoriaAttiva, caricaPerCategoria, vicinoPar, mostraAI]);
-
-  // Gestisci param "vicino" da URL
-  useEffect(() => {
-    if (!vicinoPar) return;
-    const parts = vicinoPar.split(",").map(Number);
-    if (parts.length !== 2 || isNaN(parts[0]) || isNaN(parts[1])) return;
-    void cercaVicinoAMe(parts[0], parts[1]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vicinoPar]);
-
-  // Avvia ricerca AI se c'è query iniziale dall'header
-  useEffect(() => {
-    if (queryIniziale) {
-      void cercaConAI(queryIniziale);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  async function cercaConAI(q: string) {
-    if (!q.trim()) return;
-    setCaricandoAI(true);
-    setCaricandoGrid(true);
-    setMessaggioErrore("");
-    setMostraAI(true);
-    try {
-      const risposta = await fetch("/api/ricerca", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: q }),
-      });
-      if (!risposta.ok) throw new Error(`Errore ${risposta.status}`);
-      const dati = (await risposta.json()) as { risultati: AgriturismoCon[] };
-      setAgriturismi(dati.risultati ?? []);
-    } catch {
-      setMessaggioErrore("Si è verificato un errore. Riprova.");
-    } finally {
-      setCaricandoAI(false);
-      setCaricandoGrid(false);
-    }
-  }
-
-  function handleAISubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    void cercaConAI(queryAI);
-  }
-
-  function handleTabClick(cat: Categoria) {
-    setCategoriaAttiva(cat);
-    if (mostraAI) setMostraAI(false);
-    if (vicinoPar) router.replace("/");
-    setMessaggioErrore("");
-  }
-
-  return (
-    <div className="flex flex-col flex-1 bg-white">
-
-      {/* ── HERO SLIDESHOW ──────────────────────────────────────── */}
-      <HeroSlideshow />
-
-      {/* ── CATEGORIA TABS ──────────────────────────────────────── */}
-      <div className="border-b sticky top-20 z-40 bg-white" style={{ borderColor: "#DDDDDD" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="relative">
-          <div className="flex items-center gap-1 overflow-x-auto py-2 snap-x snap-mandatory scrollbar-hide">
-            {CATEGORIE.map((cat, i) => {
-              const attivo = categoriaAttiva.id === cat.id && !mostraAI && !mostraVicino;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => handleTabClick(cat)}
-                  className={`animate-slide-left flex flex-col items-center gap-1 px-5 py-3 text-sm font-medium whitespace-nowrap shrink-0 snap-center rounded-xl border-2 transition-all duration-200 hover:scale-[1.02] ${
-                    attivo
-                      ? "border-[#2D6A4F] text-[#2D6A4F] scale-105 shadow-md bg-white"
-                      : "border-transparent text-[#717171] hover:text-[#222222] hover:border-gray-200"
-                  }`}
-                  style={{ animationDelay: `${i * 50}ms` }}
-                >
-                  <span className="text-2xl">{cat.emoji}</span>
-                  <span>{cat.label}</span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-white to-transparent" />
-          </div>
-        </div>
-      </div>
-
-      {/* ── SEARCH BAR AI — sempre visibile su tutti i device ───── */}
-      <div className="border-b bg-[#F7F7F7] py-4" style={{ borderColor: "#DDDDDD" }}>
-        <div className="max-w-2xl mx-auto px-4">
-          <form onSubmit={handleAISubmit} className="flex flex-col gap-2">
-
-            {/* Input — sempre full width */}
-            <div className="relative">
-              <Sparkles
-                size={16}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#2D6A4F] shrink-0 pointer-events-none"
-              />
-              <input
-                type="text"
-                value={queryAI}
-                onChange={(e) => setQueryAI(e.target.value)}
-                placeholder="es. Agriturismo romantico con piscina in Toscana per 2 persone..."
-                className="w-full pl-10 pr-4 py-3.5 rounded-xl border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] transition"
-                style={{ borderColor: "#DDDDDD" }}
-              />
-            </div>
-
-            {/* Bottoni: stacked su mobile, inline su ≥sm */}
-            <div className="flex flex-col sm:flex-row gap-2">
-              <button
-                type="submit"
-                disabled={caricandoAI || !queryAI.trim()}
-                className="w-full sm:w-auto px-6 py-3 rounded-xl font-semibold text-white text-sm transition-opacity hover:opacity-90 disabled:opacity-40 flex items-center justify-center gap-2"
-                style={{ backgroundColor: "#2D6A4F" }}
-              >
-                {caricandoAI
-                  ? <Loader2 size={15} className="animate-spin" />
-                  : <Search size={15} />}
-                {caricandoAI ? "Analisi in corso..." : "Cerca con AI"}
-              </button>
-
-              <button
-                type="button"
-                onClick={handleGeoButton}
-                disabled={geoLoading}
-                className={`w-full sm:w-auto px-6 py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 border transition-all disabled:opacity-60 ${
-                  mostraVicino
-                    ? "border-[#2D6A4F] bg-[#2D6A4F] text-white"
-                    : "border-gray-200 text-gray-600 hover:bg-gray-100"
-                }`}
-              >
-                {geoLoading
-                  ? <Loader2 size={15} className="animate-spin" />
-                  : <MapPin size={15} />}
-                Vicino a me
-              </button>
-            </div>
-          </form>
-
-          <p className="mt-2 text-xs text-gray-400 text-center">
-            Descrivi la tua vacanza ideale — l&apos;AI trova le strutture più adatte.
-          </p>
-          <div className="mt-3 text-center">
-            <a
-              href="/itinerario"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2D6A4F] hover:underline"
-            >
-              🗺️ Crea il tuo itinerario con l&apos;AI →
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* ── GRIGLIA AGRITURISMI ──────────────────────────────────── */}
-      <main ref={gridRef} className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 flex-1">
-        {messaggioErrore && (
-          <p className="mb-4 text-sm text-red-600 bg-red-50 px-4 py-3 rounded-xl">
-            {messaggioErrore}
-          </p>
-        )}
-
-        {caricandoGrid ? (
-          <div className="flex items-center justify-center py-24">
-            <Loader2 size={28} className="animate-spin text-[#2D6A4F]" />
-          </div>
-        ) : agriturismi.length === 0 ? (
-          <div className="text-center py-24">
-            <p className="text-5xl mb-4">
-              {mostraVicino ? "📍" : mostraAI ? "✨" : "🌿"}
-            </p>
-            <p className="font-semibold text-gray-700 mb-1">
-              {mostraVicino
-                ? "Nessun agriturismo entro 15 km da te"
-                : mostraAI
-                  ? "Nessun agriturismo trovato per questa ricerca. Prova con termini diversi."
-                  : "Nessun agriturismo trovato"}
-            </p>
-            {!mostraAI && !mostraVicino && (
-              <p className="text-sm text-gray-400">
-                Prova a selezionare una categoria diversa o descrivi la tua ricerca sopra.
-              </p>
-            )}
-          </div>
-        ) : (
-          <>
-            <p className="text-sm text-gray-500 mb-6">
-              {mostraVicino
-                ? `${agriturismi.length} struttur${agriturismi.length === 1 ? "a" : "e"} vicino a te`
-                : mostraAI
-                  ? `${agriturismi.length} agriturism${agriturismi.length === 1 ? "o" : "i"} trovati`
-                  : `${agriturismi.length} struttur${agriturismi.length === 1 ? "a" : "e"}${
-                      categoriaAttiva.id !== "all" ? ` · ${categoriaAttiva.label}` : " in tutta Italia"
-                    }`}
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {agriturismi.map((a, i) => (
-                <div
-                  key={a.id}
-                  className={gridInView ? "animate-fade-in-up" : "opacity-0"}
-                  style={{ animationDelay: `${i * 50}ms` }}
-                >
-                  <AgriCard agriturismo={a} distanza_km={a.distanza_km} />
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-      </main>
-
-      <SezioneMeteo />
-      <WidgetWeekend />
-
-    </div>
-  );
+const destinazioni = [
+  {nome:"Toscana", descrizione:"Colline, borghi e poderi", image:"photo-1500382017468-9049fed747ef"},
+  {nome:"Umbria", descrizione:"Il cuore verde d’Italia", image:"photo-1504279577054-acfeccf8fc52"},
+  {nome:"Puglia", descrizione:"Masserie e campagne mediterranee", image:"photo-1543362906-acfc16c67564"},
+  {nome:"Trentino-Alto Adige", descrizione:"Montagna, sentieri e natura", image:"photo-1464822759023-fed622ff2c3b"},
+];
+function str(v:string|string[]|undefined) { return typeof v==="string"?v.trim():""; }
+function url(q:string, regione:string, servizio:string) {
+  const p = new URLSearchParams();
+  if(q)p.set("q",q); if(regione)p.set("regione",regione); if(servizio)p.set("servizio",servizio);
+  return "/"+(p.size?"?"+p.toString():"")+"#risultati";
 }
-
-// ── Wrapper con Suspense per useSearchParams ───────────────────
-export default function HomePage() {
+export default async function Home({searchParams}:{searchParams:Promise<{q?:string;regione?:string;servizio?:string}>}) {
+  const params=await searchParams;
+  const q=str(params.q).slice(0,100);
+  const regione=regioni.includes(str(params.regione))?str(params.regione):"";
+  const servizio=esperienze.some(e=>e.value===str(params.servizio))?str(params.servizio):"";
+  let strutture:Agriturismo[]=[];
+  let errore=false;
+  try {
+    const sb=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,{
+      auth:{persistSession:false,autoRefreshToken:false},
+      global:{fetch:(input,init)=>fetch(input,{...init,signal:AbortSignal.timeout(6000)})}
+    });
+    let query=sb.from("agriturismi").select("id,slug,nome,regione,provincia,comune,foto_principale,servizi,tipo_ospitalita,verificato,attivo").eq("attivo",true).eq("verificato",true);
+    if(regione)query=query.eq("regione",regione);
+    if(servizio)query=query.contains("servizi",[servizio]);
+    const term=q.replace(/[^\p{L}\p{N}\s'-]/gu,"").trim();
+    if(term)query=query.or(["nome","comune","regione","provincia"].map(c=>c+".ilike.%"+term+"%").join(","));
+    const {data,error}=await query.order("nome").limit(24);
+    if(error)errore=true; else strutture=(data??[]) as Agriturismo[];
+  } catch { errore=true; }
+  const filtri=Boolean(q||regione||servizio);
   return (
-    <Suspense
-      fallback={
-        <div className="flex items-center justify-center flex-1 py-24">
-          <Loader2 size={28} className="animate-spin text-[#2D6A4F]" />
+    <main className="bg-[#fbfaf6] text-[#263a2d] flex-1">
+      <section className="max-w-[1460px] mx-auto px-4 sm:px-8 pt-5 sm:pt-8">
+        <div className="relative min-h-[440px] md:min-h-[490px] overflow-hidden rounded-[26px] bg-[#2b4935] isolate">
+          <Image src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1800&q=85" fill priority sizes="100vw" className="object-cover object-center -z-20" alt="Campagna di colline e campi al tramonto"/>
+          <div className="absolute inset-0 bg-gradient-to-r from-[#152b1d]/95 via-[#213e28]/65 to-[#1d3924]/10 -z-10"/>
+          <div className="relative flex min-h-[440px] md:min-h-[490px] flex-col justify-center items-start px-7 sm:px-14 lg:px-20 py-14 text-white">
+            <p className="text-sm font-bold tracking-[0.18em] uppercase text-[#e1ebce] mb-5">Viaggia nell'Italia rurale</p>
+            <h1 className="font-serif font-normal text-[3rem] leading-[1.05] sm:text-6xl lg:text-7xl max-w-3xl tracking-tight">La campagna,<br/>come piace a te.</h1>
+            <p className="text-lg sm:text-xl leading-relaxed text-white/90 max-w-lg mt-5">Agriturismi, cucina del territorio e soggiorni nella natura. Scopri l’Italia, a contatto con chi la vive.</p>
+            <form action="/#risultati" className="mt-8 bg-white/95 text-[#263a2d] shadow-xl p-3 rounded-2xl flex flex-col md:flex-row gap-2 w-full max-w-[820px]">
+              <label className="flex-1 px-2 py-1 min-w-0"><span className="block text-xs font-semibold text-[#566654]">Destinazione</span><input name="q" defaultValue={q} placeholder="Comune o nome agriturismo" className="bg-transparent outline-none w-full py-2 text-base" /></label>
+              <label className="md:border-l border-t md:border-t-0 border-[#dce3db] flex-1 px-2 py-1"><span className="block text-xs font-semibold text-[#566654]">Regione</span><select name="regione" defaultValue={regione} className="outline-none w-full bg-transparent py-2 text-base"><option value="">Tutta Italia</option>{regioni.map(r=><option key={r}>{r}</option>)}</select></label>
+              {servizio&&<input type="hidden" name="servizio" value={servizio}/>}
+              <button type="submit" className="bg-[#365d43] hover:bg-[#244b33] text-white rounded-xl flex items-center justify-center gap-2 px-7 py-4 font-semibold"><Search size={19}/> Cerca</button>
+            </form>
+            <Link href="/registrati?ruolo=proprietario" className="mt-5 text-white font-semibold underline underline-offset-4">Gestisci un agriturismo? Inseriscilo gratis</Link>
+          </div>
         </div>
-      }
-    >
-      <HomeInterna />
-    </Suspense>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 pt-10">
+        <nav aria-label="Filtra per esperienza" className="flex gap-2 overflow-auto pb-3">
+          {esperienze.map(({nome,value,icon:Icon})=><Link key={nome} href={url(q,regione,value)} aria-current={servizio===value?"true":undefined} className={"inline-flex gap-2.5 items-center shrink-0 rounded-full px-5 py-3.5 border text-sm font-medium "+(servizio===value?"bg-[#365d43] text-white border-[#365d43]":"bg-white border-[#e4e6de] hover:border-[#365d43]")}><Icon size={19}/>{nome}</Link>)}
+        </nav>
+
+        <div id="risultati" className="scroll-mt-24 pt-9 pb-12">
+          <div className="flex flex-wrap gap-3 justify-between items-end mb-6">
+            <div><h2 className="font-serif text-3xl sm:text-4xl">{filtri?"Risultati della ricerca":"Scopri gli agriturismi"}</h2><p className="mt-2 text-[#657261]">{errore?"Catalogo in aggiornamento":filtri?(regione||q||"Tutta Italia"):"Schede pubblicate dopo verifica"}</p></div>
+            {filtri&&<Link href="/#risultati" className="text-sm underline underline-offset-4">Azzera filtri</Link>}
+          </div>
+          {errore||!strutture.length?<div className="rounded-2xl border border-[#dfe5da] bg-white p-8 sm:p-12 text-center">
+            <Leaf size={32} className="mx-auto text-[#567c5b] mb-4"/>
+            <h3 className="font-semibold text-xl">{errore?"Stiamo preparando il catalogo":filtri?"Nessuna struttura verificata per questa ricerca":"Il portale è in preparazione"}</h3>
+            <p className="max-w-xl mx-auto mt-3 mb-6 text-[#657261]">{errore?"La consultazione delle strutture è temporaneamente indisponibile.":filtri?"Prova un’altra destinazione o rimuovi i filtri.":"Stiamo costruendo una rete di agriturismi in tutta Italia. I gestori possono candidare la propria struttura."}</p>
+            <Link className="inline-flex px-6 py-3.5 bg-[#365d43] text-white rounded-xl font-semibold" href="/registrati?ruolo=proprietario">Inserisci la tua struttura</Link>
+          </div>:<>
+            <p className="text-sm text-[#657261] mb-5">{strutture.length===24?"Prime 24 strutture":strutture.length+" strutture trovate"}</p>
+            <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{strutture.map(a=><AgriCard key={a.id} agriturismo={a}/>)}</div>
+          </>}
+        </div>
+
+        <section className="pb-14">
+          <h2 className="font-serif text-3xl sm:text-4xl">L’Italia da riscoprire</h2>
+          <p className="mt-2 mb-6 text-[#657261]">Lasciati ispirare dai territori. Le immagini rappresentano il paesaggio e non singole strutture.</p>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {destinazioni.map(d=><Link key={d.nome} href={url("",d.nome,"")} className="group relative aspect-[3/4] sm:aspect-[4/5] overflow-hidden rounded-2xl isolate bg-[#3b5436] text-white">
+              <Image src={"https://images.unsplash.com/"+d.image+"?w=600&q=80"} alt="" fill sizes="(max-width: 700px) 50vw, 25vw" className="object-cover -z-20 group-hover:scale-105 duration-300 transition-transform"/>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent -z-10"/>
+              <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6"><MapPin size={18} className="mb-2"/><h3 className="font-serif text-xl sm:text-2xl">{d.nome}</h3><p className="text-sm text-white/85 mt-1">{d.descrizione}</p></div>
+            </Link>)}
+          </div>
+        </section>
+
+        <section className="bg-[#263f2e] text-white p-8 sm:p-12 rounded-3xl mb-16 flex flex-col lg:flex-row gap-8 items-start lg:items-center justify-between">
+          <div className="max-w-2xl"><h2 className="text-3xl sm:text-4xl font-serif">Il tuo agriturismo merita di essere scoperto.</h2><p className="text-lg mt-4 text-white/80">Presenta gratuitamente la tua struttura, i sapori e le esperienze del tuo territorio. Nessuna commissione sulle richieste dirette.</p></div>
+          <Link href="/registrati?ruolo=proprietario" className="shrink-0 rounded-xl bg-[#e6ebd9] text-[#263f2e] px-7 py-4 font-bold">Candidati gratuitamente</Link>
+        </section>
+      </section>
+    </main>
   );
 }

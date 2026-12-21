@@ -9,15 +9,15 @@ export default function PrivacyPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
       <h1 className="text-3xl font-bold text-gray-900 mb-2">Privacy Policy</h1>
-      <p className="text-sm text-gray-400 mb-8">Ultimo aggiornamento: giugno 2026</p>
+      <p className="text-sm text-gray-400 mb-8">Ultimo aggiornamento: dicembre 2026</p>
 
       <div className="prose prose-sm max-w-none text-gray-700 flex flex-col gap-8">
 
         <section>
           <h2 className="text-lg font-semibold text-gray-900 mb-3">1. Titolare del trattamento</h2>
           <p>
-            Il titolare del trattamento dei dati personali è <strong>Davide Sarrecchia</strong>,
-            con sede in Ardea (Roma), Italia.
+            Il titolare del trattamento dei dati personali è <strong>SHG S.r.l. (Sarrecchia Holding Group)</strong>,
+            con sede in Via della Croce 11, 00040 Ardea (RM), P. IVA/C.F. 18804891002. PEC: shg@legalmail.it.
           </p>
           <p className="mt-2">
             Contatto: <a href="mailto:privacy@agriturismi.app" className="text-[#2D6A4F] underline">privacy@agriturismi.app</a>
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
 
         <section>
           <h2 className="text-lg font-semibold text-gray-900 mb-3">4. Conservazione dei dati</h2>
-          <p>I dati personali sono conservati per il tempo strettamente necessario:</p>
+          <p>I dati personali sono conservati per il tempo strettamente necessario. Durante il prelancio il tracciamento applicativo e la ricerca AI sono disattivati; non viene effettuata profilazione pubblicitaria.</p>
           <ul className="list-disc pl-5 mt-2 flex flex-col gap-1">
             <li>Dati dell'account: per tutta la durata del rapporto + 12 mesi dalla cancellazione.</li>
             <li>Log di ricerca: 90 giorni in forma pseudonimizzata.</li>
@@ -114,3 +114,4 @@ export default function PrivacyPage() {
     </div>
   );
 }
+

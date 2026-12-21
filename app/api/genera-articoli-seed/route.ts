@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
 
-const SEED_SECRET = "agriturismi2026";
+const SEED_SECRET = process.env.ARTICLE_SEED_SECRET;
 
 const TITOLI = [
   "I migliori agriturismi in Toscana: guida completa 2026",
@@ -109,13 +109,12 @@ export const maxDuration = 300;
 export async function GET(req: NextRequest) {
   // Debug iniziale — visibile nei log Vercel
   console.log("[genera-articoli-seed] ENV:", process.env.NODE_ENV);
-  console.log("[genera-articoli-seed] SECRET ricevuto:", req.headers.get("x-seed-secret"));
   console.log("[genera-articoli-seed] SERVICE_KEY:", process.env.SUPABASE_SERVICE_ROLE_KEY ? "presente" : "MANCANTE");
   console.log("[genera-articoli-seed] ANTHROPIC_KEY:", process.env.ANTHROPIC_API_KEY ? "presente" : "MANCANTE");
 
   // Protezione solo tramite secret — funziona in dev e produzione
   const secret = req.headers.get("x-seed-secret");
-  if (secret !== SEED_SECRET) {
+  if (!SEED_SECRET || secret !== SEED_SECRET) {
     return NextResponse.json({ errore: "Non autorizzato" }, { status: 401 });
   }
 
@@ -189,3 +188,4 @@ export async function GET(req: NextRequest) {
     articoli: risultati,
   });
 }
+

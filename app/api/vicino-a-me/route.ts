@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   const { data } = await supabase
     .from("agriturismi")
     .select("*")
-    .eq("attivo", true)
+    .eq("attivo", true).eq("verificato", true)
     .not("lat", "is", null)
     .not("lng", "is", null);
 
@@ -41,3 +41,4 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({ agriturismi: risultati });
 }
+

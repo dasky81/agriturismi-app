@@ -9,6 +9,10 @@ interface CorpoRichiesta {
 }
 
 export async function POST(req: NextRequest) {
+  if (process.env.ENABLE_PAID_AI !== "true") {
+    return NextResponse.json({errore:"La funzione AI sarà disponibile dopo il lancio."},{status:503});
+  }
+
   let body: CorpoRichiesta;
   try {
     body = (await req.json()) as CorpoRichiesta;
@@ -69,3 +73,4 @@ Restituisci solo l'HTML dell'articolo.`;
     );
   }
 }
+

@@ -34,7 +34,7 @@ const getAgriturismo = cache(async (slug: string): Promise<Agriturismo | null> =
     .from("agriturismi")
     .select("*")
     .eq("slug", slug)
-    .eq("attivo", true)
+    .eq("attivo", true).eq("verificato", true)
     .single();
   return data as Agriturismo | null;
 });
@@ -456,3 +456,4 @@ export default async function SchedaAgriturismo({ params }: Params) {
     </div>
   );
 }
+

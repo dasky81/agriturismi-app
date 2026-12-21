@@ -78,6 +78,10 @@ function buildNetworkSection(luoghi: NetworkLuogo[]): string {
 }
 
 export async function POST(request: NextRequest) {
+  if (process.env.ENABLE_PAID_AI !== "true") {
+    return NextResponse.json({errore:"La funzione AI sarà disponibile dopo il lancio."},{status:503});
+  }
+
   const body = await request.json() as {
     destinazione?: string;
     giorni?: number;
@@ -218,3 +222,4 @@ Formato risposta JSON esatto:
     share_token: saved?.share_token ?? null,
   });
 }
+

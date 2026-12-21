@@ -107,7 +107,7 @@ export default function DashboardPage() {
           .from("agriturismi")
           .select("id, nome, slug, verificato, regione, tot_recensioni, tot_consigli")
           .eq("proprietario_id", user.id)
-          .maybeSingle();
+          .order("created_at", { ascending: false }).limit(1).maybeSingle();
         if (strutt) {
           setStruttura(strutt as StrutturaUtente);
           // Carica ultime 3 recensioni moderate
@@ -291,7 +291,7 @@ export default function DashboardPage() {
                     </span>
                   </div>
                   <Link
-                    href={`/agriturismo/${struttura.slug}`}
+                    href={struttura.verificato ? `/agriturismo/${struttura.slug}` : "/dashboard"}
                     className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white"
                     style={{ backgroundColor: "#2D6A4F" }}
                   >
@@ -488,3 +488,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+

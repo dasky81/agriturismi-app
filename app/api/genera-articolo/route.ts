@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 
 export const maxDuration = 60;
 
-const SEED_SECRET = "agriturismi2026";
+import { creaClientServer } from "@/lib/supabase-server";
 
 function slugify(testo: string): string {
   return testo
@@ -62,15 +62,18 @@ const TOOL_SALVA: Anthropic.Tool = {
 };
 
 export async function POST(req: NextRequest) {
-  const body = await req.json() as { titolo?: string; secret?: string };
+  if (process.env.ENABLE_PAID_AI !== "true") return NextResponse.json({errore:"Generazione AI in pausa durante il prelancio."},{status:503});
+  const auth = await creaClientServer();
+  const { data: { user } } = await auth.auth.getUser();
+  if (!user) return NextResponse.json({errore:"Non autorizzato"},{status:401});
+  const {data: profilo} = await auth.from("profiles").select("ruolo").eq("id",user.id).single();
+  if (profilo?.ruolo !== "admin") return NextResponse.json({errore:"Non autorizzato"},{status:403});
+  const body = await req.json() as { titolo?: string };
 
   console.log("[genera-articolo] titolo:", body.titolo);
   console.log("[genera-articolo] ANTHROPIC_KEY:", process.env.ANTHROPIC_API_KEY ? "presente" : "MANCANTE");
   console.log("[genera-articolo] SERVICE_KEY:", process.env.SUPABASE_SERVICE_ROLE_KEY ? "presente" : "MANCANTE");
 
-  if (body.secret !== SEED_SECRET) {
-    return NextResponse.json({ errore: "Non autorizzato" }, { status: 401 });
-  }
 
   if (!body.titolo?.trim()) {
     return NextResponse.json({ errore: "titolo obbligatorio" }, { status: 400 });
@@ -160,3 +163,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ errore: msg }, { status: 500 });
   }
 }
+

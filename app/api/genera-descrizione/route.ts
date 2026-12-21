@@ -5,6 +5,10 @@ import { creaClientServer } from "@/lib/supabase-server";
 const client = new Anthropic();
 
 export async function POST(request: NextRequest) {
+  if (process.env.ENABLE_PAID_AI !== "true") {
+    return NextResponse.json({errore:"La funzione AI sarà disponibile dopo il lancio."},{status:503});
+  }
+
   const auth = await creaClientServer();
   const { data: { user } } = await auth.auth.getUser();
   if (!user) {
@@ -40,3 +44,4 @@ export async function POST(request: NextRequest) {
   const descrizione = message.content[0].type === "text" ? message.content[0].text.trim() : "";
   return NextResponse.json({ descrizione });
 }
+

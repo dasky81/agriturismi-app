@@ -6,14 +6,16 @@ import FormAggiungi from "./FormAggiungi";
 export const metadata: Metadata = {
   title: "Aggiungi la tua struttura — agriturismi.app",
   description:
-    "Sei il titolare di un agriturismo? Aggiungilo gratuitamente su agriturismi.app in pochi minuti e raggiungi migliaia di viaggiatori.",
+    "Sei il titolare di un agriturismo? Aggiungilo gratuitamente su agriturismi.app in pochi minuti e presenta la struttura ai viaggiatori.",
 };
 
 export default async function AggiungiStrutturaPage() {
-  const supabase = await creaClientServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let user: {id:string}|null = null;
+  try {
+    const supabase = await creaClientServer();
+    const result = await supabase.auth.getUser();
+    user = result.data.user;
+  } catch { /* service unavailable, show access prompt */ }
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: "#FAFAF7" }}>
@@ -30,13 +32,13 @@ export default async function AggiungiStrutturaPage() {
             Aggiungi il tuo agriturismo — è gratis
           </h1>
           <p className="text-white/65 text-base max-w-lg mx-auto mb-8">
-            Raggiungi migliaia di viaggiatori che cercano agriturismi con l&apos;AI.
-            Senza commissioni. Senza abbonamenti. Sempre gratuito.
+            Presenta la tua struttura ai viaggiatori interessati all’Italia rurale.
+            Senza commissioni. Senza abbonamenti. Candidatura gratuita.
           </p>
 
           {/* Vantaggi bullet */}
           <div className="flex flex-col sm:flex-row gap-3 justify-center text-sm text-white/80 mb-2">
-            <span className="flex items-center gap-2">✓ Trovato dall&apos;AI</span>
+            <span className="flex items-center gap-2">✓ Visibilità nel portale</span>
             <span className="flex items-center gap-2">✓ Badge Verificato</span>
             <span className="flex items-center gap-2">✓ Gestione foto e servizi</span>
             <span className="flex items-center gap-2">✓ Statistiche visite</span>
@@ -57,7 +59,7 @@ export default async function AggiungiStrutturaPage() {
               <div className="flex flex-col gap-2 text-sm text-gray-600">
                 <div className="flex items-start gap-3">
                   <span className="shrink-0">✓</span>
-                  <span>La scheda è pubblicata immediatamente, contrassegnata come &quot;non verificata&quot;.</span>
+                  <span>La richiesta rimane privata e in attesa di verifica.</span>
                 </div>
                 <div className="flex items-start gap-3">
                   <span className="shrink-0">✓</span>
@@ -110,3 +112,4 @@ export default async function AggiungiStrutturaPage() {
     </div>
   );
 }
+

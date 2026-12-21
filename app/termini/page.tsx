@@ -9,7 +9,7 @@ export default function TerminiPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
       <h1 className="text-3xl font-bold text-gray-900 mb-2">Termini e Condizioni</h1>
-      <p className="text-sm text-gray-400 mb-8">Ultimo aggiornamento: giugno 2026</p>
+      <p className="text-sm text-gray-400 mb-8">Ultimo aggiornamento: dicembre 2026</p>
 
       <div className="flex flex-col gap-8 text-gray-700 text-sm leading-relaxed">
 
@@ -17,7 +17,7 @@ export default function TerminiPage() {
           <h2 className="text-lg font-semibold text-gray-900 mb-3">1. Il servizio</h2>
           <p>
             agriturismi.app è un motore di ricerca e directory di agriturismi italiani con funzionalità AI.
-            Il servizio è erogato gratuitamente da Davide Sarrecchia (Ardea, Roma) e consente di:
+            Il servizio è erogato gratuitamente da SHG S.r.l. (Sarrecchia Holding Group), Via della Croce 11, 00040 Ardea (RM), P. IVA/C.F. 18804891002 e consente di:
           </p>
           <ul className="list-disc pl-5 mt-2 flex flex-col gap-1">
             <li>Cercare agriturismi tramite ricerca testuale o AI</li>
@@ -91,7 +91,7 @@ export default function TerminiPage() {
           <h2 className="text-lg font-semibold text-gray-900 mb-3">6. Proprietà intellettuale</h2>
           <p>
             Il codice sorgente, il design, il marchio agriturismi.app e i contenuti originali sono
-            di proprietà di Davide Sarrecchia. Le descrizioni originali create dal team e dalla AI
+            di proprietà di SHG S.r.l. (Sarrecchia Holding Group). Le descrizioni originali create dal team e dalla AI
             di agriturismi.app sono protette da copyright. I dati fattuali sulle strutture (nome,
             indirizzo, telefono) sono dati pubblici.
           </p>
@@ -117,3 +117,4 @@ export default function TerminiPage() {
     </div>
   );
 }
+
