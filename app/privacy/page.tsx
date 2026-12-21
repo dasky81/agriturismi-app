@@ -28,7 +28,7 @@ export default function PrivacyPage() {
           <h2 className="text-lg font-semibold text-gray-900 mb-3">2. Dati raccolti</h2>
           <p>Raccogliamo i seguenti dati personali:</p>
           <ul className="list-disc pl-5 mt-2 flex flex-col gap-1">
-            <li><strong>Dati di registrazione:</strong> indirizzo email e, facoltativamente, nome e cognome, forniti durante la creazione dell'account.</li>
+            <li><strong>Dati di registrazione:</strong> indirizzo email e, facoltativamente, nome e cognome, forniti durante la creazione dell'account. L’identità di autenticazione è condivisa con Viaggi.app, gestito da SHG S.r.l.; il profilo e le candidature restano separati nel portale Agriturismi.app.</li>
             <li><strong>Dati di utilizzo:</strong> query di ricerca inserite nella barra AI per trovare agriturismi, associate all'account se loggato o in forma anonima altrimenti.</li>
             <li><strong>Dati di connessione:</strong> indirizzo IP, tipo di browser, pagine visitate, raccolti automaticamente per finalità di sicurezza e analytics aggregati.</li>
             <li><strong>Dati degli inserzionisti:</strong> per i gestori che rivendicano o inseriscono una struttura, raccogliamo nome dell'agriturismo, dati di contatto e informazioni sulla struttura.</li>
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
           <ul className="list-disc pl-5 mt-2 flex flex-col gap-1">
             <li><strong>Supabase Inc.</strong> (USA) — archiviazione dati e autenticazione. Trattamento dati con garanzie adeguate (DPA).</li>
             <li><strong>Vercel Inc.</strong> (USA) — hosting dell'applicazione. Analytics anonimi aggregati.</li>
-            <li><strong>Anthropic PBC</strong> (USA) — elaborazione delle query AI. Le query non vengono associate a dati personali.</li>
+            <li><strong>Resend</strong> — invio dei link di accesso e delle comunicazioni transazionali del network SHG Travel.</li>
           </ul>
         </section>
 

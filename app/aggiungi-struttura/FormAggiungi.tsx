@@ -231,7 +231,7 @@ export default function FormAggiungi({}: Props) {
         <span className="text-sm text-gray-600 leading-relaxed group-hover:text-gray-800 transition-colors">
           Confermo di essere il titolare o gestore autorizzato di questa struttura
           e di avere il diritto di inserirla su agriturismi.app. I dati forniti
-          sono veritieri e aggiornati. Ho letto i <Link href="/termini" target="_blank" className="underline">Termini</Link> e l’informativa <Link href="/privacy" target="_blank" className="underline">Privacy</Link>.
+          sono veritieri e aggiornati. Accetto i <Link href="/termini" target="_blank" className="underline">Termini</Link> e ho letto l’informativa <Link href="/privacy" target="_blank" className="underline">Privacy</Link>.
           <span className="text-red-500 ml-1">*</span>
         </span>
       </label>

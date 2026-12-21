@@ -8,14 +8,16 @@ export async function proxy(request: NextRequest) {
   const protetta = /^\/(dashboard|admin)(\/|$)/.test(pathname);
   const loginUrl = new URL("/login", request.url);
   loginUrl.searchParams.set("redirect", pathname);
-  if (!request.cookies.getAll().some(c => c.name.startsWith("sb-") && c.name.includes("auth-token"))) {
+  if (!request.cookies.getAll().some(c => c.name.startsWith("sb-agriturismi-auth-token"))) {
     return protetta ? NextResponse.redirect(loginUrl) : risposta;
   }
   try {
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    process.env.NEXT_PUBLIC_AGRI_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_AGRI_SUPABASE_KEY!,
     {
+      db: { schema: "agriturismi" },
+      cookieOptions: { name: "sb-agriturismi-auth-token" },
       cookies: {
         getAll() {
           return request.cookies.getAll();

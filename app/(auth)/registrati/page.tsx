@@ -6,12 +6,11 @@ import { Mail, CheckCircle } from "lucide-react";
 
 export default function RegistratiPage(){
   const [email,setEmail]=useState("");
-  const [accettato,setAccettato]=useState(false);
   const [busy,setBusy]=useState(false);
   const [sent,setSent]=useState(false);
   const [errore,setErrore]=useState("");
   async function submit(e:React.FormEvent){
-    e.preventDefault(); if(busy||!accettato)return;
+    e.preventDefault(); if(busy)return;
     setErrore("");setBusy(true);
     try{
       const {error}=await creaClientBrowser().auth.signInWithOtp({
@@ -30,9 +29,9 @@ export default function RegistratiPage(){
       <p className="text-base text-gray-600 mt-3 mb-6">La candidatura è gratuita e aperta ai gestori di tutte le regioni italiane. Ti invieremo un link di accesso: nessuna password da ricordare.</p>
       <form className="space-y-5" onSubmit={submit}>
         <label className="block text-sm font-medium">Email del gestore<input value={email} onChange={e=>setEmail(e.target.value)} type="email" required autoComplete="email" maxLength={254} placeholder="info@agriturismo.it" className="block w-full mt-2 border border-gray-300 p-3.5 rounded-xl text-base outline-[#365d43]"/></label>
-        <label className="flex items-start gap-3 text-sm text-gray-600"><input type="checkbox" required checked={accettato} onChange={e=>setAccettato(e.target.checked)} className="w-5 h-5 mt-0.5 accent-[#365d43] shrink-0"/><span>Accetto i <Link href="/termini" target="_blank" className="underline">Termini di servizio</Link> e ho letto l'<Link href="/privacy" target="_blank" className="underline">informativa privacy</Link>. Confermo di essere un gestore o rappresentante autorizzato.</span></label>
+        <p className="text-sm text-gray-600">Usiamo la tua email per inviarti un link di accesso; l'identità di accesso è condivisa nel network SHG Travel. Consulta l'<Link href="/privacy" className="underline" target="_blank">informativa privacy</Link>. Ti chiederemo di confermare la titolarità e accettare i <Link href="/termini" className="underline" target="_blank">Termini di servizio</Link> prima di inviare la candidatura.</p>
         {errore&&<p role="alert" className="p-3 bg-red-50 text-red-800 rounded-xl text-sm">{errore}</p>}
-        <button type="submit" className="w-full bg-[#365d43] font-bold text-white py-4 rounded-xl disabled:opacity-50" disabled={busy||!accettato}>{busy?"Invio in corso…":"Ricevi il link di accesso"}</button>
+        <button type="submit" className="w-full bg-[#365d43] font-bold text-white py-4 rounded-xl disabled:opacity-50" disabled={busy}>{busy?"Invio in corso…":"Ricevi il link di accesso"}</button>
       </form>
       <p className="mt-5 text-sm text-gray-600 text-center">Hai già un account con password? <Link href="/login" className="underline text-[#365d43]">Accedi</Link></p>
       <p className="text-sm text-gray-500 text-center mt-4">La scheda non verrà pubblicata prima della verifica.</p>

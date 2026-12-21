@@ -1,14 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { creaClientServer } from "@/lib/supabase-server";
 
-function serviceRole() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } }
-  );
-}
 
 async function getUtenteId(): Promise<string | null> {
   try {
@@ -22,7 +14,7 @@ async function getUtenteId(): Promise<string | null> {
 
 async function isAdmin(utente_id: string | null): Promise<boolean> {
   if (!utente_id) return false;
-  const { data } = await serviceRole()
+  const { data } = await (await creaClientServer())
     .from("profiles")
     .select("ruolo")
     .eq("id", utente_id)
@@ -36,7 +28,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const agriturismo_id = searchParams.get("agriturismo_id");
   const pending = searchParams.get("pending") === "true";
-  const sb = serviceRole();
+  const sb = (await creaClientServer());
 
   if (pending) {
     const utente_id = await getUtenteId();
@@ -59,7 +51,7 @@ export async function GET(request: NextRequest) {
 
   const { data: moderate } = await sb
     .from("recensioni")
-    .select("*, utente:profiles(nome, cognome)")
+    .select("id, agriturismo_id, voto, titolo, testo, risposta_gestore, risposta_at, moderata, created_at")
     .eq("agriturismo_id", agriturismo_id)
     .eq("moderata", true)
     .order("created_at", { ascending: false });
@@ -107,7 +99,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ errore: "Voto non valido" }, { status: 400 });
   }
 
-  const { error } = await serviceRole().from("recensioni").insert({
+  const { error } = await (await creaClientServer()).from("recensioni").insert({
     agriturismo_id,
     utente_id,
     voto,
@@ -136,7 +128,7 @@ export async function PATCH(request: NextRequest) {
   const { id } = await request.json() as { id?: string };
   if (!id) return NextResponse.json({ errore: "id richiesto" }, { status: 400 });
 
-  const { error } = await serviceRole()
+  const { error } = await (await creaClientServer())
     .from("recensioni")
     .update({ moderata: true })
     .eq("id", id);
@@ -155,7 +147,8 @@ export async function DELETE(request: NextRequest) {
   const { id } = await request.json() as { id?: string };
   if (!id) return NextResponse.json({ errore: "id richiesto" }, { status: 400 });
 
-  const { error } = await serviceRole().from("recensioni").delete().eq("id", id);
+  const { error } = await (await creaClientServer()).from("recensioni").delete().eq("id", id);
   if (error) return NextResponse.json({ errore: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
+

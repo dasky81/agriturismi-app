@@ -1,13 +1,10 @@
-# Agriturismi.app — rilancio nazionale SHG
-La home include filtri gratuiti per regione, località/nome e servizi. Si mostrano soltanto schede attive e verificate. Se il backend non risponde, la home resta consultabile e dichiara che il catalogo è in aggiornamento.
-
-## Prima della produzione
-1. Identificare e verificare il **database originario** configurato nel progetto Vercel agriturismi-app. Non creare un nuovo progetto né eseguire le migrazioni su database di altri portali. Verificare tabelle e policy live contro le migrazioni.
-2. Configurare il mittente email e consentire su Supabase Auth il redirect di produzione `https://www.agriturismi.app/auth/callback?next=/aggiungi-struttura`. Verificare la consegna del magic link con un indirizzo autorizzato. Il flusso PKCE richiede lo stesso browser; un template token hash con callback è supportato se configurato.
-3. Applicare solo dopo revisione e test su database di prova `012_prelancio_sicurezza.sql`; verificare che un host non possa attribuirsi ruoli elevati, pubblicarsi/auto-verificarsi, leggere le bozze altrui o approvare rivendicazioni. Verificare che un admin effettivo possa effettuare l'approvazione.
-4. Controllare i dati societari e le informative; la candidatura è gratuita e rimane privata. Verificare i servizi effettivi e l'indirizzo di supporto.
-5. Test end-to-end: email → callback → form → bozza inattiva/non verificata → dashboard → approvazione admin separata. Non pubblicare strutture di prova.
-6. Verifica dominio e preview Vercel prima di promuovere la versione.
-7. Le funzioni AI a pagamento sono in pausa (ENABLE_PAID_AI assente o diverso da true). Le rotte di generazione editoriale non devono utilizzare un segreto hardcoded. Tracking applicativo disattivato finché non sarà implementato e verificato il consenso.
-
-Nessun database aggiuntivo, nessuna campagna pubblicitaria e nessun dato fittizio introdotti nel rilancio.
+# Agriturismi.app — rilancio SHG su database condiviso
+Il progetto originale Supabase è sospeso. Il limite di due progetti Free è già occupato; il download del dump non è disponibile. Nessun dato del vecchio database viene cancellato. 
+Il nuovo schema `agriturismi` di Viaggi.app contiene le tabelle locali ricostruite dalle migrazioni originali; `agri_private` resta non esposto. Non eseguire le migrazioni legacy 001–012 sul database condiviso.
+- Applicare `supabase/shared/001_agriturismi_schema.sql` solo se lo schema non esiste; esporre lo schema applicativo nella Data API mantenendo public e graphql_public. Non esporre agri_private.
+- Le chiavi Vercel `NEXT_PUBLIC_AGRI_SUPABASE_URL` e `NEXT_PUBLIC_AGRI_SUPABASE_KEY` contengono esclusivamente l'URL pubblico e la chiave pubblicabile. Non utilizzare service_role. Cookie con nome dedicato.
+- Supabase Auth condivide l'identità di rete; il profilo Agriturismi viene creato solo al callback o accesso al portale; la candidatura inserisce una struttura privata e promuove il profilo localmente. Il sito Auth predefinito resta Viaggi.app.
+- Il catalogo storico del repository si può importare come bozza non verificata e inattiva; escludere il seed di fantasia. Non pubblicare prima della verifica del gestore.
+- Consentire redirect di produzione e anteprima limitati al callback. Mittente email esistente Viaggi.app/SHG Travel. Testare la ricezione del link e il rientro, il ruolo e la bozza, poi rimuovere eventuali test interni.
+- AI, tracking applicativo e newsletter in pausa in prelancio. Nessun nuovo progetto a pagamento; consumo entro le quote dei servizi esistenti.
+- Backup storico: quando disponibile, importare con mapping esplicito degli utenti e deduplicazione delle schede, senza sovrascrivere i record correnti. Non ripristinare auth/storage/pubblici direttamente nel database condiviso.

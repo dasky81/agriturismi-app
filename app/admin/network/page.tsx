@@ -1,15 +1,7 @@
-import { createClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
 import { creaClientServer } from "@/lib/supabase-server";
 import FormAggiungiLuogo from "./FormAggiungiLuogo";
 
-function serviceRole() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } }
-  );
-}
 
 interface StatRow {
   tipo: string;
@@ -41,7 +33,7 @@ export default async function AdminNetworkPage() {
   const { data: { user } } = await auth.auth.getUser();
   if (!user) notFound();
 
-  const { data: prof } = await serviceRole()
+  const { data: prof } = await (await creaClientServer())
     .from("profiles")
     .select("ruolo")
     .eq("id", user.id)
@@ -49,8 +41,8 @@ export default async function AdminNetworkPage() {
   if (prof?.ruolo !== "admin") notFound();
 
   const [{ data: stats }, { data: recenti }] = await Promise.all([
-    serviceRole().from("network_statistiche").select("*").order("totale", { ascending: false }),
-    serviceRole()
+    (await creaClientServer()).from("network_statistiche").select("*").order("totale", { ascending: false }),
+    (await creaClientServer())
       .from("network_luoghi")
       .select("id, nome, tipo, dominio_fonte, comune, regione, verificato, attivo, created_at")
       .order("created_at", { ascending: false })
@@ -159,3 +151,4 @@ export default async function AdminNetworkPage() {
     </div>
   );
 }
+

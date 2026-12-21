@@ -35,8 +35,8 @@ export default async function Home({searchParams}:{searchParams:Promise<{q?:stri
   let strutture:Agriturismo[]=[];
   let errore=false;
   try {
-    const sb=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,{
-      auth:{persistSession:false,autoRefreshToken:false},
+    const sb=createClient(process.env.NEXT_PUBLIC_AGRI_SUPABASE_URL!,process.env.NEXT_PUBLIC_AGRI_SUPABASE_KEY!,{
+      db:{schema:"agriturismi"}, auth:{persistSession:false,autoRefreshToken:false},
       global:{fetch:(input,init)=>fetch(input,{...init,signal:AbortSignal.timeout(6000)})}
     });
     let query=sb.from("agriturismi").select("id,slug,nome,regione,provincia,comune,foto_principale,servizi,tipo_ospitalita,verificato,attivo").eq("attivo",true).eq("verificato",true);

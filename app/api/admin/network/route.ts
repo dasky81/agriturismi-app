@@ -1,21 +1,13 @@
-import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { creaClientServer } from "@/lib/supabase-server";
 
-function serviceRole() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } }
-  );
-}
 
 async function isAdmin(): Promise<boolean> {
   try {
     const auth = await creaClientServer();
     const { data: { user } } = await auth.auth.getUser();
     if (!user) return false;
-    const { data } = await serviceRole()
+    const { data } = await (await creaClientServer())
       .from("profiles")
       .select("ruolo")
       .eq("id", user.id)
@@ -50,7 +42,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ errore: "Campi obbligatori mancanti" }, { status: 400 });
   }
 
-  const { error } = await serviceRole().from("network_luoghi").insert({
+  const { error } = await (await creaClientServer()).from("network_luoghi").insert({
     nome: nome.trim(),
     slug: slug.trim(),
     tipo,
@@ -74,3 +66,4 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json({ ok: true });
 }
+

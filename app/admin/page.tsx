@@ -1,14 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import { creaClientServer } from "@/lib/supabase-server";
 
-function serviceRole() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } }
-  );
-}
 
 function KpiCard({
   label,
@@ -34,7 +26,7 @@ function KpiCard({
 
 export default async function AdminPanoramica() {
   const supabase = await creaClientServer();
-  const sb = serviceRole();
+  const sb = (await creaClientServer());
 
   const oggi = new Date();
   oggi.setHours(0, 0, 0, 0);
@@ -207,3 +199,4 @@ export default async function AdminPanoramica() {
     </div>
   );
 }
+
