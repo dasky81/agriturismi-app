@@ -1,0 +1,6 @@
+import { creaClientServer } from "@/lib/supabase-server";
+export default async function Audit(){
+ const sb=await creaClientServer();
+ const {data,error}=await sb.from("admin_audit").select("id,action,entity_type,entity_id,created_at").order("created_at",{ascending:false}).limit(150);
+ return <section className="space-y-4"><h1 className="text-2xl font-semibold">Registro attività</h1><p className="text-sm text-gray-500">Ultime modifiche amministrative a profili, strutture, rivendicazioni e articoli.</p>{error?<p role="alert">Registro non disponibile. Riprova.</p>:<div className="rounded-xl border bg-white overflow-auto"><table className="text-sm w-full min-w-[560px] text-left"><thead className="bg-gray-50"><tr>{["Data","Operazione","Elemento","Identificativo"].map(s=><th key={s} className="p-3">{s}</th>)}</tr></thead><tbody>{data?.map(r=><tr key={r.id} className="border-t"><td className="p-3">{new Date(r.created_at).toLocaleString("it-IT",{timeZone:"Europe/Rome"})}</td><td className="p-3">{({insert:"Creazione",update:"Modifica",delete:"Eliminazione"} as Record<string,string>)[r.action]||r.action}</td><td className="p-3">{r.entity_type}</td><td className="p-3 text-xs">{r.entity_id}</td></tr>)}</tbody></table>{!data?.length&&<p className="p-6 text-sm text-gray-500">Nessuna modifica registrata da quando il registro è stato attivato.</p>}</div>}</section>;
+}

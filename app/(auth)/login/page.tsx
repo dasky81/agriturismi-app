@@ -11,20 +11,22 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [linkInviato,setLinkInviato]=useState(false);
   const [errore, setErrore] = useState("");
   const [caricamento, setCaricamento] = useState(false);
   const [googleCaricamento, setGoogleCaricamento] = useState(false);
   const [controlloSessione, setControlloSessione] = useState(true);
 
+  async function destinazione(){
+    const sb=creaClientBrowser();
+    const {data:{user}}=await sb.auth.getUser();
+    if(!user)return null;
+    const {data:p}=await sb.from("profiles").select("ruolo").eq("id",user.id).maybeSingle();
+    if(p?.ruolo==="admin")return "/admin";
+    return new URLSearchParams(window.location.search).get("redirect")==="/aggiungi-struttura"?"/aggiungi-struttura":"/dashboard";
+  }
   useEffect(() => {
-    const sb = creaClientBrowser();
-    sb.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
-        router.replace("/dashboard");
-      } else {
-        setControlloSessione(false);
-      }
-    });
+    void destinazione().then(path=>{if(path)router.replace(path);else setControlloSessione(false)}).catch(()=>setControlloSessione(false));
   }, [router]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -41,7 +43,7 @@ export default function LoginPage() {
       return;
     }
 
-    router.replace("/dashboard");
+    router.replace(await destinazione() || "/dashboard");
     router.refresh();
   }
 
@@ -134,6 +136,8 @@ export default function LoginPage() {
         </button>
       </form>
 
+      <button type="button" disabled={caricamento||!email} onClick={async()=>{setCaricamento(true);setErrore("");try{const {error}=await creaClientBrowser().auth.signInWithOtp({email:email.trim().toLowerCase(),options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+"/auth/callback"}});if(error)throw error;setLinkInviato(true)}catch{setErrore("Impossibile inviare il link. Controlla l’indirizzo o riprova.")}finally{setCaricamento(false)}}} className="mt-4 w-full border rounded-xl py-3 text-sm font-medium disabled:opacity-50">Accedi tramite link email</button>
+      {linkInviato&&<p role="status" className="text-sm text-green-800 mt-2">Controlla la tua email e apri il link nello stesso browser.</p>}
       <div className="relative my-5">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-gray-100" />

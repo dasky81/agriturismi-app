@@ -17,6 +17,8 @@ export async function POST(request:NextRequest){
     const sb=auth;
     const {error:pe}=await sb.from("profiles").upsert({id:user.id},{onConflict:"id",ignoreDuplicates:true});
     if(pe)return NextResponse.json({errore:"Profilo non disponibile. Riprova."},{status:503});
+    const consent=await sb.rpc("record_host_step",{p_step:"accordo"});
+    if(consent.error)return NextResponse.json({errore:"Impossibile registrare l’accordo. Riprova."},{status:503});
     // Limit duplicate submissions; admin can manage existing applications.
     const {data:existing,error:ee}=await sb.from("agriturismi").select("id,slug").eq("proprietario_id",user.id).ilike("nome",nome.replace(/[%_]/g,"")).eq("comune",comune).limit(1);
     if(ee)return NextResponse.json({errore:"Impossibile verificare la candidatura."},{status:503});

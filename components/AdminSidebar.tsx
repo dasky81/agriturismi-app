@@ -12,10 +12,11 @@ import {
   BarChart2,
   Star,
   Globe,
+  ClipboardList,
 } from "lucide-react";
 
 const NAV = [
-  { href: "/admin",                label: "Panoramica",     icon: LayoutDashboard },
+  { href: "/admin",                label: "Visite e iscrizioni",     icon: LayoutDashboard },
   { href: "/admin/strutture",      label: "Strutture",      icon: Building2 },
   { href: "/admin/rivendicazioni", label: "Rivendicazioni", icon: FileCheck },
   { href: "/admin/contatti",       label: "Contatti",       icon: Mail },
@@ -23,6 +24,7 @@ const NAV = [
   { href: "/admin/utenti",         label: "Utenti",         icon: Users },
   { href: "/admin/analytics",      label: "Analytics",      icon: BarChart2 },
   { href: "/admin/recensioni",     label: "Recensioni",     icon: Star },
+  { href: "/admin/audit",          label: "Registro attività", icon: ClipboardList },
   { href: "/admin/network",        label: "Network",        icon: Globe },
 ];
 
@@ -35,7 +37,7 @@ export default function AdminSidebar() {
       <aside className="hidden lg:flex w-52 bg-white border-r border-gray-200 flex-col py-6 px-3 shrink-0">
         <div className="mb-6 px-3">
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#2D6A4F]">
-            Admin Panel
+            Super Admin
           </p>
           <p className="text-[10px] text-gray-400 mt-0.5">agriturismi.app</p>
         </div>
@@ -103,3 +105,4 @@ export default function AdminSidebar() {
     </>
   );
 }
+

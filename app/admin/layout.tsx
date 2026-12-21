@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { creaClientServer } from "@/lib/supabase-server";
 import AdminSidebar from "@/components/AdminSidebar";
 
-export const metadata = { title: "Admin — agriturismi.app" };
+export const metadata = { title: "Super Admin — agriturismi.app", robots: { index: false, follow: false, noarchive: true } };
 
 export default async function AdminLayout({
   children,
@@ -31,3 +31,4 @@ export default async function AdminLayout({
     </div>
   );
 }
+

@@ -30,7 +30,7 @@ export default function PrivacyPage() {
           <ul className="list-disc pl-5 mt-2 flex flex-col gap-1">
             <li><strong>Dati di registrazione:</strong> indirizzo email e, facoltativamente, nome e cognome, forniti durante la creazione dell'account. L’identità di autenticazione è condivisa con Viaggi.app, gestito da SHG S.r.l.; il profilo e le candidature restano separati nel portale Agriturismi.app.</li>
             <li><strong>Dati di utilizzo:</strong> query di ricerca inserite nella barra AI per trovare agriturismi, associate all'account se loggato o in forma anonima altrimenti.</li>
-            <li><strong>Dati di connessione:</strong> indirizzo IP, tipo di browser, pagine visitate, raccolti automaticamente per finalità di sicurezza e analytics aggregati.</li>
+            <li><strong>Dati di connessione:</strong> log tecnici del fornitore per la sicurezza; solo con consenso, identificativo casuale di sessione e passaggi di iscrizione, senza memorizzare IP o email nella tabella statistica.</li>
             <li><strong>Dati degli inserzionisti:</strong> per i gestori che rivendicano o inseriscono una struttura, raccogliamo nome dell'agriturismo, dati di contatto e informazioni sulla struttura.</li>
           </ul>
         </section>
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
 
         <section>
           <h2 className="text-lg font-semibold text-gray-900 mb-3">4. Conservazione dei dati</h2>
-          <p>I dati personali sono conservati per il tempo strettamente necessario. Durante il prelancio il tracciamento applicativo e la ricerca AI sono disattivati; non viene effettuata profilazione pubblicitaria.</p>
+          <p>I dati personali sono conservati per il tempo strettamente necessario. Le statistiche interne facoltative sono attive solo dopo consenso (art. 6 par. 1 lett. a GDPR), revocabile da Preferenze statistiche. Gli eventi di sessione più vecchi di 90 giorni sono rimossi alla successiva attività statistica o consultazione amministrativa. Il ritorno dal link, l’accettazione dell’accordo e il salvataggio della prima scheda sono registrati nel profilo per gestire la candidatura. Non viene effettuata profilazione pubblicitaria; la ricerca AI è disattivata.</p>
           <ul className="list-disc pl-5 mt-2 flex flex-col gap-1">
             <li>Dati dell'account: per tutta la durata del rapporto + 12 mesi dalla cancellazione.</li>
             <li>Log di ricerca: 90 giorni in forma pseudonimizzata.</li>

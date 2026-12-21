@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { creaClientBrowser } from "@/lib/supabase";
+import { eventAgri,isInternalEmail,testKey } from "@/lib/agri-analytics";
 import { Mail, CheckCircle } from "lucide-react";
 
 export default function RegistratiPage(){
@@ -18,6 +19,9 @@ export default function RegistratiPage(){
         options:{shouldCreateUser:true,emailRedirectTo:window.location.origin+"/auth/callback?next=/aggiungi-struttura"}
       });
       if(error)throw error;
+      const internal=isInternalEmail(email)||new URLSearchParams(window.location.search).get("test")==="1";
+      try{if(internal)sessionStorage.setItem(testKey,"1")}catch{}
+      eventAgri("email",internal);
       setSent(true);
     }catch{setErrore("Il link non è stato inviato. Verifica l’indirizzo o riprova fra qualche minuto.");}
     finally{setBusy(false);}
