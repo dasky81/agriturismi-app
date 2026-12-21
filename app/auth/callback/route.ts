@@ -1,20 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { creaClientServer } from "@/lib/supabase-server";
-
 export async function GET(request:NextRequest){
-  const u=new URL(request.url);
-  const next=u.searchParams.get("next")==="/aggiungi-struttura"?"/aggiungi-struttura":"/dashboard";
-  try{
-    const sb=await creaClientServer();
-    const code=u.searchParams.get("code");
-    const tokenHash=u.searchParams.get("token_hash");
-    if(code){
-      const {error,data}=await sb.auth.exchangeCodeForSession(code);
-      if(!error&&data.user){const {error:profileError}=await sb.from("profiles").upsert({id:data.user.id},{onConflict:"id",ignoreDuplicates:true});if(!profileError)return NextResponse.redirect(new URL(next,u.origin));}
-    }else if(tokenHash&&["email","magiclink"].includes(u.searchParams.get("type")??"")){
-      const {error,data}=await sb.auth.verifyOtp({token_hash:tokenHash,type:"email"});
-      if(!error&&data.user){const {error:profileError}=await sb.from("profiles").upsert({id:data.user.id},{onConflict:"id",ignoreDuplicates:true});if(!profileError)return NextResponse.redirect(new URL(next,u.origin));}
-    }
-  }catch{ /* no session */ }
-  return NextResponse.redirect(new URL("/registrati?errore=link",u.origin));
+ const u=new URL(request.url);
+ const hostFlow=u.searchParams.get("next")==="/aggiungi-struttura";
+ try{
+  const sb=await creaClientServer();
+  const code=u.searchParams.get("code"),tokenHash=u.searchParams.get("token_hash");
+  const result=code?await sb.auth.exchangeCodeForSession(code):tokenHash&&["email","magiclink"].includes(u.searchParams.get("type")??"")?await sb.auth.verifyOtp({token_hash:tokenHash,type:"email"}):null;
+  if(result&&!result.error&&result.data.user){
+   const id=result.data.user.id;
+   const {error:pe}=await sb.from("profiles").upsert({id},{onConflict:"id",ignoreDuplicates:true});
+   if(!pe){
+    const {data:p}=await sb.from("profiles").select("ruolo").eq("id",id).maybeSingle();
+    if(p?.ruolo==="admin")return NextResponse.redirect(new URL("/admin",u.origin));
+    if(hostFlow){await sb.rpc("record_host_step",{p_step:"link"});return NextResponse.redirect(new URL("/aggiungi-struttura",u.origin));}
+    return NextResponse.redirect(new URL("/dashboard",u.origin));
+   }
+  }
+ }catch{/* no session */}
+ return NextResponse.redirect(new URL("/registrati?errore=link",u.origin));
 }

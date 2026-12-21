@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { ToggleLeft, ToggleRight, Trash2, ExternalLink, Plus } from "lucide-react";
 import { creaClientBrowser } from "@/lib/supabase";
@@ -29,7 +29,9 @@ export default function AdminStrutture() {
   const [busy, setBusy] = useState<string | null>(null);
   const [filtroRegione, setFiltroRegione] = useState("Tutte");
   const [filtroVerificato, setFiltroVerificato] = useState<"tutti" | "verificati" | "non_verificati">("tutti");
-  const supabase = creaClientBrowser();
+  const supabase = useMemo(()=>creaClientBrowser(),[]);
+  const [errore,setErrore]=useState("");
+  const [ricerca,setRicerca]=useState("");
 
   const carica = useCallback(async () => {
     setLoading(true);
@@ -40,7 +42,9 @@ export default function AdminStrutture() {
     if (filtroRegione !== "Tutte") q = q.eq("regione", filtroRegione);
     if (filtroVerificato === "verificati") q = q.eq("verificato", true);
     if (filtroVerificato === "non_verificati") q = q.eq("verificato", false);
-    const { data } = await q;
+    const { data, error } = await q;
+    if(error){setErrore("Impossibile caricare le strutture.");setLoading(false);return;}
+    setErrore("");
     setStrutture((data ?? []) as Struttura[]);
     setLoading(false);
   }, [supabase, filtroRegione, filtroVerificato]);
@@ -49,15 +53,20 @@ export default function AdminStrutture() {
 
   async function toggleAttivo(s: Struttura) {
     setBusy(s.id + "_a");
-    await supabase.from("agriturismi").update({ attivo: !s.attivo }).eq("id", s.id);
+    if (!s.attivo && (!s.verificato || !confirm("Pubblicare questa struttura verificata?"))) {setErrore(s.verificato?"":"Verifica la struttura prima di pubblicarla.");setBusy(null);return;}
+    const {error}=await supabase.from("agriturismi").update({ attivo: !s.attivo }).eq("id", s.id).select("id").single();
+    if(error){setErrore("Modifica non riuscita.");setBusy(null);return;}
     setStrutture((prev) => prev.map((x) => x.id === s.id ? { ...x, attivo: !s.attivo } : x));
     setBusy(null);
   }
 
   async function toggleVerificato(s: Struttura) {
     setBusy(s.id + "_v");
-    await supabase.from("agriturismi").update({ verificato: !s.verificato }).eq("id", s.id);
-    setStrutture((prev) => prev.map((x) => x.id === s.id ? { ...x, verificato: !s.verificato } : x));
+    const patch=s.verificato?{verificato:false,attivo:false}:{verificato:true};
+    if(!s.verificato&&!confirm("Confermi di avere controllato la struttura?")){setBusy(null);return;}
+    const {error}=await supabase.from("agriturismi").update(patch).eq("id", s.id).select("id").single();
+    if(error){setErrore("Verifica non salvata.");setBusy(null);return;}
+    setStrutture((prev) => prev.map((x) => x.id === s.id ? { ...x, ...patch } : x));
     setBusy(null);
   }
 
@@ -71,10 +80,11 @@ export default function AdminStrutture() {
     });
     if (res.ok) {
       setStrutture((prev) => prev.filter((x) => x.id !== s.id));
-    }
+    } else {setErrore("Eliminazione non riuscita.");}
     setBusy(null);
   }
 
+  const visibili=strutture.filter(s=>(s.nome+" "+(s.regione||"")).toLowerCase().includes(ricerca.toLowerCase()));
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -92,8 +102,10 @@ export default function AdminStrutture() {
         </Link>
       </div>
 
+      {errore&&<p role="alert" className="p-3 bg-red-50 text-red-800 rounded-lg">{errore}</p>}
       {/* Filtri */}
       <div className="flex flex-wrap gap-3">
+        <input aria-label="Cerca struttura" value={ricerca} onChange={e=>setRicerca(e.target.value)} placeholder="Cerca struttura" className="px-3 py-2 border rounded-xl bg-white text-sm"/>
         <select
           value={filtroRegione}
           onChange={(e) => setFiltroRegione(e.target.value)}
@@ -116,7 +128,7 @@ export default function AdminStrutture() {
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-auto">
         {loading ? (
           <p className="text-sm text-gray-400 text-center py-12">Caricamento...</p>
-        ) : strutture.length === 0 ? (
+        ) : visibili.length === 0 ? (
           <p className="text-sm text-gray-400 text-center py-12">Nessuna struttura trovata</p>
         ) : (
           <table className="w-full text-sm min-w-[700px]">
@@ -130,7 +142,7 @@ export default function AdminStrutture() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
-              {strutture.map((s) => (
+              {visibili.map((s) => (
                 <tr key={s.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-4 py-3 font-medium text-gray-900 max-w-[200px] truncate">
                     {s.nome}
@@ -141,6 +153,7 @@ export default function AdminStrutture() {
                   <td className="px-4 py-3 text-center">
                     <button
                       onClick={() => toggleVerificato(s)}
+                      aria-label={s.verificato?"Revoca verifica":"Verifica"}
                       disabled={busy === s.id + "_v"}
                       className="transition-opacity hover:opacity-70 disabled:opacity-40"
                     >
@@ -152,7 +165,8 @@ export default function AdminStrutture() {
                   <td className="px-4 py-3 text-center">
                     <button
                       onClick={() => toggleAttivo(s)}
-                      disabled={busy === s.id + "_a"}
+                      aria-label={s.attivo?"Sospendi":"Pubblica"}
+                      disabled={busy === s.id + "_a" || (!s.verificato && !s.attivo)}
                       className="transition-opacity hover:opacity-70 disabled:opacity-40"
                     >
                       {s.attivo
@@ -198,3 +212,4 @@ export default function AdminStrutture() {
     </div>
   );
 }
+

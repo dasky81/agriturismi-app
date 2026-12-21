@@ -40,7 +40,7 @@ export default function HeaderAuth({ utente }: Props) {
             style={{ backgroundColor: "#E8956D" }}
           >
             <Settings size={13} />
-            Admin
+            Super Admin
           </Link>
         )}
 
@@ -133,7 +133,7 @@ export default function HeaderAuth({ utente }: Props) {
                   style={{ backgroundColor: "#E8956D" }}
                 >
                   <Shield size={15} />
-                  Admin panel
+                  Super Admin
                 </Link>
               )}
 
@@ -207,3 +207,4 @@ export default function HeaderAuth({ utente }: Props) {
     </>
   );
 }
+

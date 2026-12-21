@@ -1,202 +1,73 @@
 import Link from "next/link";
 import { creaClientServer } from "@/lib/supabase-server";
+import { ArrowUpRight, Users, Building2, BarChart2, ShieldCheck, Mail, FileCheck, Newspaper } from "lucide-react";
 
+type Overview = {
+  sessioni:number; utenti:number; gestori:number; nuovi_gestori:number; gestori_senza_struttura:number;
+  strutture:number; pubblicate:number; storiche_private:number; candidature:number; rivendicazioni:number;
+  contatti:number; articoli:number; funnel:number[];
+  regioni:{regione:string; totale:number; pubblicate:number; candidature:number}[];
+};
+const labels=["Clic su Inserisci la tua struttura","Email di accesso richiesta","Primo rientro dal link","Primo accordo accettato","Prima bozza salvata"];
+const number=(v:number)=>new Intl.NumberFormat("it-IT").format(v);
 
-function KpiCard({
-  label,
-  value,
-  emoji,
-  colore,
-}: {
-  label: string;
-  value: number;
-  emoji: string;
-  colore?: string;
-}) {
-  return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-5 py-4">
-      <p className="text-xl mb-2">{emoji}</p>
-      <p className="text-3xl font-bold" style={{ color: colore ?? "#2D6A4F" }}>
-        {value}
-      </p>
-      <p className="text-xs text-gray-500 mt-1">{label}</p>
+export const dynamic="force-dynamic";
+export default async function AdminPanoramica({searchParams}:{searchParams:Promise<{days?:string}>}) {
+  const requested=Number((await searchParams).days||30);
+  const days=[1,7,30,90].includes(requested)?requested:30;
+  const sb=await creaClientServer();
+  const {data,error}=await sb.rpc("admin_overview",{p_days:days});
+  const m=data as Overview|null;
+  const period=days===1?"Ultime 24 ore":`Ultimi ${days} giorni`;
+  return <div className="max-w-[1450px] mx-auto space-y-6">
+    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+      <div><p className="text-sm font-semibold text-[#52715b]">Agriturismi.app · SHG Travel</p><h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#233b2a] mt-1">Super Admin</h1><p className="mt-2 text-sm text-gray-600">Visite, iscrizioni e gestione del portale.</p></div>
+      <div className="flex flex-wrap gap-1 items-center bg-white border border-gray-200 rounded-xl p-1 shadow-sm" aria-label="Periodo statistiche">
+        {[1,7,30,90].map(d=><Link aria-current={days===d?"page":undefined} key={d} href={`/admin?days=${d}`} className={`text-sm rounded-lg font-medium px-3 py-2 ${days===d?"bg-[#253e2c] text-white":"text-gray-600 hover:bg-gray-100"}`}>{d===1?"24 h":`${d} gg`}</Link>)}
+      </div>
     </div>
-  );
-}
-
-export default async function AdminPanoramica() {
-  const supabase = await creaClientServer();
-  const sb = (await creaClientServer());
-
-  const oggi = new Date();
-  oggi.setHours(0, 0, 0, 0);
-  const fa7 = new Date(oggi);
-  fa7.setDate(fa7.getDate() - 7);
-
-  const [
-    { count: totaleStrutture },
-    { count: strutturVerificate },
-    { count: struttureAttive },
-    { count: totaleUtenti },
-    { count: pendingRiv },
-    { count: articoliPubblicati },
-    { count: visiteOggi },
-    { count: visite7gg },
-    { count: recensioniPending },
-  ] = await Promise.all([
-    supabase.from("agriturismi").select("*", { count: "exact", head: true }),
-    supabase.from("agriturismi").select("*", { count: "exact", head: true }).eq("verificato", true),
-    supabase.from("agriturismi").select("*", { count: "exact", head: true }).eq("attivo", true),
-    supabase.from("profiles").select("*", { count: "exact", head: true }),
-    supabase.from("rivendicazioni").select("*", { count: "exact", head: true }).eq("stato", "pending"),
-    supabase.from("post").select("*", { count: "exact", head: true }).eq("pubblicato", true),
-    sb.from("visite").select("*", { count: "exact", head: true }).gte("created_at", oggi.toISOString()),
-    sb.from("visite").select("*", { count: "exact", head: true }).gte("created_at", fa7.toISOString()),
-    sb.from("recensioni").select("*", { count: "exact", head: true }).eq("moderata", false),
-  ]);
-
-  const [{ data: ultimeRiv }, { data: ultimiUtenti }] = await Promise.all([
-    supabase
-      .from("rivendicazioni")
-      .select("id, stato, created_at, agriturismo:agriturismi(nome), utente:profiles(nome, cognome)")
-      .order("created_at", { ascending: false })
-      .limit(5),
-    supabase
-      .from("profiles")
-      .select("id, nome, cognome, ruolo, created_at")
-      .order("created_at", { ascending: false })
-      .limit(5),
-  ]);
-
-  return (
-    <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Panoramica</h1>
-        <p className="text-sm text-gray-500 mt-1">Stato della piattaforma agriturismi.app</p>
-      </div>
-
-      {/* ── KPI Cards ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        <KpiCard label="Totale strutture"      value={totaleStrutture ?? 0}    emoji="🏡" />
-        <KpiCard label="Strutture verificate"  value={strutturVerificate ?? 0} emoji="✅" />
-        <KpiCard label="Strutture attive"      value={struttureAttive ?? 0}    emoji="🟢" />
-        <KpiCard label="Utenti registrati"     value={totaleUtenti ?? 0}       emoji="👥" />
-        <KpiCard
-          label="Rivendicazioni pending"
-          value={pendingRiv ?? 0}
-          emoji="⏳"
-          colore={(pendingRiv ?? 0) > 0 ? "#F59E0B" : "#2D6A4F"}
-        />
-        <KpiCard label="Articoli pubblicati"   value={articoliPubblicati ?? 0} emoji="📰" />
-        <KpiCard label="Visite oggi"           value={visiteOggi ?? 0}         emoji="📊" />
-        <KpiCard label="Visite 7 giorni"       value={visite7gg ?? 0}          emoji="📈" />
-        <KpiCard
-          label="Recensioni in attesa"
-          value={recensioniPending ?? 0}
-          emoji="⭐"
-          colore={(recensioniPending ?? 0) > 0 ? "#F59E0B" : "#2D6A4F"}
-        />
-      </div>
-      {(recensioniPending ?? 0) > 0 && (
-        <div className="flex justify-end -mt-4">
-          <Link href="/admin/recensioni" className="text-sm font-medium text-amber-600 hover:underline">
-            Modera recensioni →
-          </Link>
-        </div>
-      )}
-      <div className="flex justify-end">
-        <Link
-          href="/admin/analytics"
-          className="text-sm font-medium text-[#2D6A4F] hover:underline"
-        >
-          Vedi analytics completi →
-        </Link>
-      </div>
-
-      {/* ── Ultime rivendicazioni ── */}
-      <section>
-        <h2 className="text-base font-semibold text-gray-900 mb-3">Ultime rivendicazioni</h2>
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          {!ultimeRiv?.length ? (
-            <p className="text-sm text-gray-400 text-center py-8">Nessuna rivendicazione</p>
-          ) : (
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-gray-100 bg-gray-50">
-                  <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Struttura</th>
-                  <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider hidden sm:table-cell">Richiedente</th>
-                  <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Stato</th>
-                  <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:table-cell">Data</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50">
-                {ultimeRiv.map((r) => {
-                  const agri = r.agriturismo as unknown as { nome: string } | null;
-                  const utente = r.utente as unknown as { nome: string | null; cognome: string | null } | null;
-                  return (
-                    <tr key={r.id} className="hover:bg-gray-50">
-                      <td className="px-5 py-3 font-medium text-gray-900">{agri?.nome ?? "—"}</td>
-                      <td className="px-5 py-3 text-gray-500 hidden sm:table-cell">
-                        {[utente?.nome, utente?.cognome].filter(Boolean).join(" ") || "—"}
-                      </td>
-                      <td className="px-5 py-3">
-                        <span className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                          r.stato === "pending" ? "bg-yellow-100 text-yellow-700"
-                            : r.stato === "approvata" ? "bg-green-100 text-green-700"
-                            : "bg-red-100 text-red-700"
-                        }`}>
-                          {r.stato}
-                        </span>
-                      </td>
-                      <td className="px-5 py-3 text-xs text-gray-400 hidden md:table-cell">
-                        {new Date(r.created_at as string).toLocaleDateString("it-IT")}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          )}
-        </div>
+    {error||!m?<div role="alert" className="p-5 bg-amber-50 border border-amber-200 rounded-xl text-amber-900">Dati temporaneamente non disponibili. <Link href={`/admin?days=${days}`} className="underline">Riprova</Link>.</div>:<>
+      <section><h2 className="text-lg font-semibold mb-3">Visite e iscrizioni <span className="text-sm font-normal text-gray-500">· {period}</span></h2>
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+        {[
+          {label:"Sessioni",value:m.sessioni,note:"Con consenso statistico",icon:BarChart2,href:"/admin/analytics"},
+          {label:"Nuovi gestori",value:m.nuovi_gestori,note:"Primo accesso dal link",icon:Users,href:"/admin/utenti"},
+          {label:"Gestori totali",value:m.gestori,note:`${m.gestori_senza_struttura} senza struttura`,icon:Users,href:"/admin/utenti"},
+          {label:"Candidature private",value:m.candidature,note:"Gestori reali, non pubblicate",icon:FileCheck,href:"/admin/strutture"},
+          {label:"Schede pubblicate",value:m.pubblicate,note:`${m.strutture} schede complessive`,icon:Building2,href:"/admin/strutture"},
+          {label:"Catalogo storico",value:m.storiche_private,note:"Private, senza gestore",icon:Building2,href:"/admin/strutture"},
+          {label:"Rivendicazioni",value:m.rivendicazioni,note:"In attesa di decisione",icon:ShieldCheck,href:"/admin/rivendicazioni"},
+          {label:"Contatti non letti",value:m.contatti,note:"Richieste di assistenza",icon:Mail,href:"/admin/contatti"}
+        ].map(({label,value,note,icon:Icon,href})=><Link key={label} href={href} className="group bg-white border border-[#dce4dc] rounded-xl p-4 sm:p-5 shadow-sm hover:border-[#759580] transition">
+          <div className="flex items-start justify-between gap-2"><Icon size={20} className="text-[#52715b]"/><ArrowUpRight size={15} className="text-gray-400 group-hover:text-[#253e2c]"/></div>
+          <p className="text-3xl font-semibold text-[#263e2b] mt-4 tabular-nums">{number(value)}</p><p className="font-semibold text-sm text-gray-800 mt-1">{label}</p><p className="text-xs text-gray-500 mt-1">{note}</p>
+        </Link>)}
+      </div></section>
+      <section className="bg-white border border-[#dce4dc] rounded-xl p-5 sm:p-6">
+        <h2 className="text-xl font-semibold text-[#263e2b]">Percorso di iscrizione gestori</h2>
+        <p className="text-sm text-gray-600 mt-1 mb-5">I primi due passaggi contano sessioni con consenso; gli altri account unici. Amministratori e prove interne identificabili sono esclusi.</p>
+        <div className="space-y-4">{labels.map((label,i)=>{
+          const value=m.funnel[i]; const max=Math.max(1,...m.funnel);
+          return <div key={label} className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_36px] sm:grid-cols-[minmax(175px,1fr)_2fr_48px] gap-3 items-center">
+            <span className="text-sm font-medium">{label}</span><div className="h-2.5 bg-[#e8efe7] rounded-full overflow-hidden"><div className="bg-[#52715b] h-full rounded-full" style={{width:`${value/max*100}%`}}/></div><span className="text-right font-semibold tabular-nums">{number(value)}</span>
+          </div>})}</div>
+        <p className="text-xs text-gray-500 mt-5">Conteggi dal nuovo sistema, non retroattivi. L’accordo viene registrato all’invio del modulo, prima del salvataggio; non indica una pubblicazione.</p>
+        <Link href="/registrati?ruolo=proprietario&test=1" className="inline-flex mt-4 text-sm text-[#365d43] font-medium underline">Avvia una prova interna (usa un alias del tuo Gmail)</Link>
       </section>
-
-      {/* ── Ultimi utenti registrati ── */}
-      <section>
-        <h2 className="text-base font-semibold text-gray-900 mb-3">Ultimi utenti registrati</h2>
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          {!ultimiUtenti?.length ? (
-            <p className="text-sm text-gray-400 text-center py-8">Nessun utente</p>
-          ) : (
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-gray-100 bg-gray-50">
-                  <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Nome</th>
-                  <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider hidden sm:table-cell">Ruolo</th>
-                  <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:table-cell">Registrato il</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50">
-                {ultimiUtenti.map((u) => (
-                  <tr key={u.id} className="hover:bg-gray-50">
-                    <td className="px-5 py-3 font-medium text-gray-900">
-                      {[u.nome, u.cognome].filter(Boolean).join(" ") || "—"}
-                    </td>
-                    <td className="px-5 py-3 hidden sm:table-cell">
-                      <span className="inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 capitalize">
-                        {u.ruolo ?? "visitatore"}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3 text-xs text-gray-400 hidden md:table-cell">
-                      {new Date(u.created_at as string).toLocaleDateString("it-IT")}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-      </section>
-    </div>
-  );
+      <div className="grid lg:grid-cols-[1.4fr_1fr] gap-4">
+        <section className="rounded-xl bg-white border border-[#dce4dc] p-5"><h2 className="font-semibold text-lg mb-4">Strutture per regione</h2>
+          <div className="overflow-auto"><table className="w-full text-sm text-left"><thead className="bg-[#f4f6f3] text-gray-600"><tr>{["Regione","Totali","Pubblicate","Candidature"].map(h=><th key={h} className="py-2 px-2 font-medium whitespace-nowrap">{h}</th>)}</tr></thead><tbody className="divide-y divide-gray-100">
+          {m.regioni.map(r=><tr key={r.regione}><td className="px-2 py-2 font-medium">{r.regione}</td><td className="px-2">{r.totale}</td><td className="px-2">{r.pubblicate}</td><td className="px-2">{r.candidature}</td></tr>)}</tbody></table>{!m.regioni.length&&<p className="p-5 text-gray-500">Nessuna struttura.</p>}</div>
+        </section>
+        <section className="bg-white border border-[#dce4dc] rounded-xl p-5"><h2 className="font-semibold text-lg mb-4">Gestione portale</h2>
+          {[
+           ["Utenti e gestori","/admin/utenti",`${m.utenti} utenti reali`],["Strutture e approvazioni","/admin/strutture","Verifica manuale prima della pubblicazione"],
+           ["Rivendicazioni","/admin/rivendicazioni","Gestisci le richieste di titolarità"],["Magazine","/admin/blog",`${m.articoli} articoli pubblicati`],
+           ["Recensioni","/admin/recensioni","Moderazione"],["Network","/admin/network","Luoghi e portali collegati"],["Registro attività","/admin/audit","Modifiche amministrative"]
+          ].map(([label,href,note])=><Link key={href} href={href} className="flex items-center justify-between gap-3 border-b border-gray-100 py-3 last:border-none hover:text-[#365d43]"><div><p className="text-sm font-semibold">{label}</p><p className="text-xs text-gray-500">{note}</p></div><ArrowUpRight size={16}/></Link>)}
+        </section>
+      </div>
+    </>}
+    <div className="text-xs text-gray-500 flex gap-2 items-center"><Newspaper size={14}/> Database condiviso Viaggi.app · dati Agriturismi separati · nessun servizio analytics esterno.</div>
+  </div>;
 }
-
