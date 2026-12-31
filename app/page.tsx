@@ -64,7 +64,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{q?:stri
               {servizio&&<input type="hidden" name="servizio" value={servizio}/>}
               <button type="submit" className="bg-[#365d43] hover:bg-[#244b33] text-white rounded-xl flex items-center justify-center gap-2 px-7 py-4 font-semibold"><Search size={19}/> Cerca</button>
             </form>
-            <Link href="/registrati?ruolo=proprietario" className="mt-5 text-white font-semibold underline underline-offset-4">Gestisci un agriturismo? Inseriscilo gratis</Link>
+            <Link href="/registrati?ruolo=proprietario" className="mt-5 text-white font-semibold underline underline-offset-4">Gestisci un agriturismo? Mandaci i link, la scheda è gratis</Link>
           </div>
         </div>
       </section>
@@ -83,7 +83,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{q?:stri
             <Leaf size={32} className="mx-auto text-[#567c5b] mb-4"/>
             <h3 className="font-semibold text-xl">{errore?"Stiamo preparando il catalogo":filtri?"Nessuna struttura verificata per questa ricerca":"Il portale è in preparazione"}</h3>
             <p className="max-w-xl mx-auto mt-3 mb-6 text-[#657261]">{errore?"La consultazione delle strutture è temporaneamente indisponibile.":filtri?"Prova un’altra destinazione o rimuovi i filtri.":"Stiamo costruendo una rete di agriturismi in tutta Italia. I gestori possono candidare la propria struttura."}</p>
-            <Link className="inline-flex px-6 py-3.5 bg-[#365d43] text-white rounded-xl font-semibold" href="/registrati?ruolo=proprietario">Inserisci la tua struttura</Link>
+            <Link className="inline-flex px-6 py-3.5 bg-[#365d43] text-white rounded-xl font-semibold" href="/registrati?ruolo=proprietario">Mandaci i link della tua struttura</Link>
           </div>:<>
             <p className="text-sm text-[#657261] mb-5">{strutture.length===24?"Prime 24 strutture":strutture.length+" strutture trovate"}</p>
             <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{strutture.map(a=><AgriCard key={a.id} agriturismo={a}/>)}</div>
@@ -103,8 +103,8 @@ export default async function Home({searchParams}:{searchParams:Promise<{q?:stri
         </section>
 
         <section className="bg-[#263f2e] text-white p-8 sm:p-12 rounded-3xl mb-16 flex flex-col lg:flex-row gap-8 items-start lg:items-center justify-between">
-          <div className="max-w-2xl"><h2 className="text-3xl sm:text-4xl font-serif">Il tuo agriturismo merita di essere scoperto.</h2><p className="text-lg mt-4 text-white/80">Presenta gratuitamente la tua struttura, i sapori e le esperienze del tuo territorio. Nessuna commissione sulle richieste dirette.</p></div>
-          <Link href="/registrati?ruolo=proprietario" className="shrink-0 rounded-xl bg-[#e6ebd9] text-[#263f2e] px-7 py-4 font-bold">Candidati gratuitamente</Link>
+          <div className="max-w-2xl"><h2 className="text-3xl sm:text-4xl font-serif">Il tuo agriturismo merita di essere scoperto.</h2><p className="text-lg mt-4 text-white/80">Mandaci i link del sito, dei portali o dei social. La tua scheda la prepariamo noi, gratuitamente. Nessuna commissione sulle richieste dirette.</p></div>
+          <Link href="/registrati?ruolo=proprietario" className="shrink-0 rounded-xl bg-[#e6ebd9] text-[#263f2e] px-7 py-4 font-bold">Invia i link gratis</Link>
         </section>
       </section>
     </main>

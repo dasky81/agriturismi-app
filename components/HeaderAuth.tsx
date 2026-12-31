@@ -156,7 +156,7 @@ export default function HeaderAuth({ utente }: Props) {
                     className="w-full text-center py-3 rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-90"
                     style={{ backgroundColor: "#2D6A4F" }}
                   >
-                    Registrati — sono un viaggiatore
+                    Iscriviti gratuitamente
                   </Link>
                   <Link
                     href="/registrati?ruolo=proprietario"
@@ -164,7 +164,7 @@ export default function HeaderAuth({ utente }: Props) {
                     className="w-full text-center py-3 rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-90"
                     style={{ backgroundColor: "#E8956D" }}
                   >
-                    Aggiungi la tua struttura
+                    Mandaci i link del tuo agriturismo
                   </Link>
                 </div>
               ) : (

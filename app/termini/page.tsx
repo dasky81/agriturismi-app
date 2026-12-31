@@ -24,6 +24,7 @@ export default function TerminiPage() {
             <li>Visualizzare schede informative di strutture ricettive</li>
             <li>Registrarsi per salvare preferiti e accedere alla propria area personale</li>
             <li>Inserire o rivendicare la scheda della propria struttura</li>
+            <li>Richiedere la preparazione gratuita di una scheda da uno o più link. Il gestore dichiara di essere autorizzato a rappresentare la struttura e di poter autorizzare l’uso dei materiali che fornirà. La bozza resta riservata fino all’approvazione del gestore e alla verifica del team; non vengono copiate foto o testi di terzi senza autorizzazione.</li>
           </ul>
         </section>
 

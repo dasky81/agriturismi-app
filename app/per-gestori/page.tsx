@@ -37,26 +37,10 @@ const VANTAGGI = [
 ];
 
 const STEPS = [
-  {
-    n: "1",
-    titolo: "Cerca la tua struttura",
-    desc: "Usa la barra di ricerca per trovare la scheda già presente su agriturismi.app. Molte strutture sono già indicizzate.",
-  },
-  {
-    n: "2",
-    titolo: "Rivendica o aggiungi",
-    desc: "Se la scheda esiste clicca «Rivendica scheda». Se non è presente usa «Aggiungi struttura» per crearla da zero.",
-  },
-  {
-    n: "3",
-    titolo: "Verifica la titolarità",
-    desc: "Il nostro team verifica che tu sia il titolare della struttura tramite email aziendale o documenti. Prima della pubblicazione.",
-  },
-  {
-    n: "4",
-    titolo: "Completa la scheda",
-    desc: "Aggiungi foto, descrizione, servizi e orari. La scheda ottiene il badge «Verificato» e scala nella visibilità.",
-  },
+  { n: "1", titolo: "Mandaci i link", desc: "Inserisci almeno un link del sito, dei portali o dei social, l’email e accetta i termini nel modulo unico." },
+  { n: "2", titolo: "Conferma l’email", desc: "Apri il link ricevuto nello stesso browser: la candidatura verrà salvata automaticamente." },
+  { n: "3", titolo: "Prepariamo la scheda", desc: "Il nostro team controlla i link e crea la tua bozza privata gratuita." },
+  { n: "4", titolo: "Controlla e approva", desc: "Approva la bozza o chiedi correzioni. Dopo l’approvazione, verifichiamo la titolarità prima della pubblicazione." },
 ];
 
 const FAQ = [
@@ -66,7 +50,7 @@ const FAQ = [
   },
   {
     q: "Quanto tempo ci vuole per aggiungere la mia struttura?",
-    a: "Compilare il form richiede circa 10 minuti. La verifica avviene prima della pubblicazione. Dopo la verifica puoi completare la scheda con tutte le foto e i dettagli che vuoi.",
+    a: "Ti basta un link e la tua email. Prepariamo noi la bozza; potrai approvarla o chiedere correzioni dalla tua area riservata.",
   },
   {
     q: "Come funziona la verifica?",
@@ -96,7 +80,7 @@ export default function PerGestoriPage() {
             Porta il tuo agriturismo<br className="hidden sm:block" /> online — gratis
           </h1>
           <p className="text-white/70 text-lg max-w-xl mx-auto mb-8">
-            Presenta il tuo agriturismo ai viaggiatori.
+            Mandaci i link della tua struttura. Alla scheda gratuita pensiamo noi.
             Senza commissioni. Senza abbonamenti.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -105,7 +89,7 @@ export default function PerGestoriPage() {
               className="px-8 py-4 rounded-2xl text-base font-bold text-white transition-opacity hover:opacity-90"
               style={{ backgroundColor: "#E8956D" }}
             >
-              Registra la tua struttura gratis
+              Invia i link gratis
             </Link>
             <Link
               href="/rivendica-scheda"
@@ -281,8 +265,7 @@ export default function PerGestoriPage() {
           Inizia gratis oggi
         </h2>
         <p className="text-gray-500 mb-8 max-w-md mx-auto">
-          Unisciti a centinaia di gestori che hanno già portato il loro agriturismo
-          online con agriturismi.app.
+          Mandaci il sito o i tuoi profili online: ti aiutiamo a presentare il tuo agriturismo.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link
@@ -290,7 +273,7 @@ export default function PerGestoriPage() {
             className="px-8 py-4 rounded-2xl text-base font-bold text-white transition-opacity hover:opacity-90"
             style={{ backgroundColor: "#2D6A4F" }}
           >
-            Registra la tua struttura gratis
+            Invia i link gratis
           </Link>
           <Link
             href="/rivendica-scheda"
