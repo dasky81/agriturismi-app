@@ -17,6 +17,7 @@ import {
 
 const NAV = [
   { href: "/admin",                label: "Visite e iscrizioni",     icon: LayoutDashboard },
+  { href: "/admin/candidature-link", label: "Candidature via link", icon: FileCheck },
   { href: "/admin/strutture",      label: "Strutture",      icon: Building2 },
   { href: "/admin/rivendicazioni", label: "Rivendicazioni", icon: FileCheck },
   { href: "/admin/contatti",       label: "Contatti",       icon: Mail },

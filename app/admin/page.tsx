@@ -18,6 +18,7 @@ export default async function AdminPanoramica({searchParams}:{searchParams:Promi
   const sb=await creaClientServer();
   const {data,error}=await sb.rpc("admin_overview",{p_days:days});
   const m=data as Overview|null;
+  const {count:linkCount,error:linkError}=await sb.from("candidature_link").select("id",{count:"exact",head:true}).neq("stato","pubblicata");
   const period=days===1?"Ultime 24 ore":`Ultimi ${days} giorni`;
   return <div className="max-w-[1450px] mx-auto space-y-6">
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
@@ -27,7 +28,7 @@ export default async function AdminPanoramica({searchParams}:{searchParams:Promi
       </div>
     </div>
     {error||!m?<div role="alert" className="p-5 bg-amber-50 border border-amber-200 rounded-xl text-amber-900">Dati temporaneamente non disponibili. <Link href={`/admin?days=${days}`} className="underline">Riprova</Link>.</div>:<>
-      <section><h2 className="text-lg font-semibold mb-3">Visite e iscrizioni <span className="text-sm font-normal text-gray-500">· {period}</span></h2>
+      <section><Link href="/admin/candidature-link" className="flex items-center justify-between gap-3 mb-5 bg-white border border-[#dce4dc] rounded-xl p-4 shadow-sm hover:border-[#759580]"><div><p className="font-semibold text-[#263e2b]">Candidature via link</p><p className="text-xs text-gray-500">Richieste da elaborare o da approvare</p></div><p className="text-2xl font-semibold text-[#263e2b]">{linkError?"—":number(linkCount??0)}</p></Link><h2 className="text-lg font-semibold mb-3">Visite e iscrizioni <span className="text-sm font-normal text-gray-500">· {period}</span></h2>
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
         {[
           {label:"Sessioni",value:m.sessioni,note:"Con consenso statistico",icon:BarChart2,href:"/admin/analytics"},
@@ -61,7 +62,7 @@ export default async function AdminPanoramica({searchParams}:{searchParams:Promi
         </section>
         <section className="bg-white border border-[#dce4dc] rounded-xl p-5"><h2 className="font-semibold text-lg mb-4">Gestione portale</h2>
           {[
-           ["Utenti e gestori","/admin/utenti",`${m.utenti} utenti reali`],["Strutture e approvazioni","/admin/strutture","Verifica manuale prima della pubblicazione"],
+           ["Utenti e gestori","/admin/utenti",`${m.utenti} utenti reali`],["Candidature via link","/admin/candidature-link","Prepara e fai approvare le bozze"],["Strutture e approvazioni","/admin/strutture","Verifica manuale prima della pubblicazione"],
            ["Rivendicazioni","/admin/rivendicazioni","Gestisci le richieste di titolarità"],["Magazine","/admin/blog",`${m.articoli} articoli pubblicati`],
            ["Recensioni","/admin/recensioni","Moderazione"],["Network","/admin/network","Luoghi e portali collegati"],["Registro attività","/admin/audit","Modifiche amministrative"]
           ].map(([label,href,note])=><Link key={href} href={href} className="flex items-center justify-between gap-3 border-b border-gray-100 py-3 last:border-none hover:text-[#365d43]"><div><p className="text-sm font-semibold">{label}</p><p className="text-xs text-gray-500">{note}</p></div><ArrowUpRight size={16}/></Link>)}

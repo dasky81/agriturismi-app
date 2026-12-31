@@ -31,7 +31,7 @@ export default function PrivacyPage() {
             <li><strong>Dati di registrazione:</strong> indirizzo email e, facoltativamente, nome e cognome, forniti durante la creazione dell'account. L’identità di autenticazione è condivisa con Viaggi.app, gestito da SHG S.r.l.; il profilo e le candidature restano separati nel portale Agriturismi.app.</li>
             <li><strong>Dati di utilizzo:</strong> query di ricerca inserite nella barra AI per trovare agriturismi, associate all'account se loggato o in forma anonima altrimenti.</li>
             <li><strong>Dati di connessione:</strong> log tecnici del fornitore per la sicurezza; solo con consenso, identificativo casuale di sessione e passaggi di iscrizione, senza memorizzare IP o email nella tabella statistica.</li>
-            <li><strong>Dati degli inserzionisti:</strong> per i gestori che rivendicano o inseriscono una struttura, raccogliamo nome dell'agriturismo, dati di contatto e informazioni sulla struttura.</li>
+            <li><strong>Dati degli inserzionisti:</strong> per i gestori che rivendicano o inseriscono una struttura, raccogliamo nome dell'agriturismo, dati di contatto e informazioni sulla struttura. Per le candidature tramite link raccogliamo inoltre i link forniti dal gestore, la sua email verificata, l’accettazione dei termini, la bozza e le decisioni di approvazione; questi dati rimangono riservati al gestore e al team. Prima della conferma email i dati del modulo sono conservati in un cookie tecnico per un massimo di un’ora.</li>
           </ul>
         </section>
 

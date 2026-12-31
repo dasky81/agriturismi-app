@@ -79,6 +79,7 @@ export default async function DashboardLayout({
             <LayoutDashboard size={16} />
             Panoramica
           </Link>
+          <Link href="/dashboard/candidature-link" className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-50"><PlusCircle size={16}/>Le mie candidature</Link>
           {(profilo?.ruolo === "admin" || profilo?.ruolo === "editor") && (
             <>
               <Link

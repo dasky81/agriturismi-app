@@ -53,7 +53,7 @@ export default async function Header() {
           <Link href="/blog">Magazine</Link>
           <Link href="/per-gestori">Per i gestori</Link>
         </nav>
-        <Link href="/registrati?ruolo=proprietario" className="hidden lg:block px-4 py-2.5 rounded-xl font-semibold text-white bg-[#365d43] text-sm whitespace-nowrap">Inserisci la tua struttura</Link>
+        <Link href="/registrati?ruolo=proprietario" className="hidden lg:block px-4 py-2.5 rounded-xl font-semibold text-white bg-[#365d43] text-sm whitespace-nowrap">Inserisci gratis il tuo agriturismo</Link>
         {/* ── AUTH DESTRA ──────────────────────────────────── */}
         <HeaderAuth utente={utente} />
       </div>

@@ -183,6 +183,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      <Link href="/dashboard/candidature-link" className="bg-white rounded-2xl border border-[#dce4d9] p-4 font-semibold text-[#365d43]">Le mie candidature: controlla lo stato e approva la scheda</Link>
       {/* 1. Preferiti */}
       <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
         <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-4">

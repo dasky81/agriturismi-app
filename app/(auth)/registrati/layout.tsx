@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Crea il tuo account — agriturismi.app",
+  title: "Mandaci i link del tuo agriturismo — agriturismi.app",
   description:
-    "Registrati gratuitamente su agriturismi.app per salvare i tuoi agriturismi preferiti e scoprire le migliori strutture italiane.",
+    "Candidati gratuitamente: inviaci i link e prepareremo la tua scheda.",
   robots: { index: false, follow: true },
 };
 
